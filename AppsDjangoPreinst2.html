@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Aplicaciones Django Preinstaladas Día 2</title>
+        <link rel="stylesheet" href="./AppsDjangoPreinst.css">
+    </head>
+    <body>
+        <div class="progress-bar" id="progressBar"></div>
+
+        <div class="presentation">
+
+            <!-- SLIDE 1: PORTADA -->
+<div class="slide">
+    <div class="cover-slide">
+        <div class="logo-container">
+            <img src="/sustantiva.png" alt="Bootcamp Academy">
+        </div>
+        <h1>Apps Preinstaladas de Django</h1>
+        <h2 style="color: #f78a42;">Clase 2 — Sessions, Messages y Staticfiles</h2>
+        <div class="highlight-box" style="max-width: 700px; margin: 40px auto; padding: 25px;">
+            <p style="color: white; font-size: 20px; margin: 0;">
+                Sesiones · mensajes temporales · archivos estáticos — con el proyecto Notas
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 2: AGENDA -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Clase 2</div>
+        <h1>Agenda + repaso de la Clase 1</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="success-box">
+                    <h3 style="margin-top: 0;">Clase 1 — repaso</h3>
+                    <p>✅ <code>django.contrib.admin</code> — interfaz de gestión autogenerada, <code>ModelAdmin</code> con <code>list_display</code>, <code>list_filter</code>, <code>search_fields</code><br>
+                    ✅ <code>django.contrib.auth</code> — User, permisos automáticos por modelo, grupos, decoradores<br>
+                    ✅ <code>django.contrib.contenttypes</code> — catálogo de modelos, base del sistema de permisos, <code>GenericForeignKey</code></p>
+                </div>
+            </div>
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Hoy — las 3 apps de infraestructura</h3>
+                    <p style="color: white;"><strong>Bloque 1:</strong> <code>django.contrib.sessions</code> — cómo Django "recuerda" al usuario entre peticiones.<br><br>
+                    <strong>Bloque 2:</strong> <code>django.contrib.messages</code> — feedback temporal tras Create/Update/Delete.<br><br>
+                    <strong>Bloque 3:</strong> <code>django.contrib.staticfiles</code> — CSS, JS e imágenes gestionados por Django.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">2</div>
+    </div>
+</div>
+
+<!-- SLIDE 3: QUÉ ES UNA SESIÓN -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Sessions</div>
+        <h1>¿Qué es una sesión y por qué existe?</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="warning-box">
+                    <h3>El problema — HTTP es sin estado</h3>
+                    <p>Cada petición HTTP es completamente independiente. El servidor no recuerda nada de la petición anterior — para él, cada request es como si viniera de un desconocido total, aunque sea el mismo usuario que lleva 30 minutos navegando el sitio.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Sin sesiones, esto no sería posible:</span></span>
+<span class="code-line"><span class="code-comment"># Petición 1: usuario inicia sesión</span></span>
+<span class="code-line"><span class="code-comment"># Petición 2: usuario ve su perfil</span></span>
+<span class="code-line"><span class="code-comment"># ¿Cómo sabe Django que es el mismo?</span></span>
+<span class="code-line"><span class="code-comment"># → Gracias a la sesión</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>El ciclo completo de una sesión</h4>
+                    <div class="code-block">
+                        <pre><span class="code-line"><span class="code-comment">┌──────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 1. Usuario hace petición (sin cookie)    │</span></span>
+<span class="code-line"><span class="code-comment">└───────────────┬──────────────────────────┘</span></span>
+<span class="code-line">                <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌──────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 2. Django crea sesión en django_session  │</span></span>
+<span class="code-line"><span class="code-comment">│    genera un session_key único           │</span></span>
+<span class="code-line"><span class="code-comment">└───────────────┬──────────────────────────┘</span></span>
+<span class="code-line">                <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌──────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 3. Respuesta incluye cookie con ese key  │</span></span>
+<span class="code-line"><span class="code-comment">└───────────────┬──────────────────────────┘</span></span>
+<span class="code-line">                <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌──────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 4. Próxima petición trae la cookie       │</span></span>
+<span class="code-line"><span class="code-comment">│    Django busca esa sesión en la BD      │</span></span>
+<span class="code-line"><span class="code-comment">│    y recupera los datos guardados        │</span></span>
+<span class="code-line"><span class="code-comment">└──────────────────────────────────────────┘</span></span></pre>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Así Django "recuerda" quién eres entre peticiones, aunque HTTP por sí solo no tenga esa capacidad.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">3</div>
+    </div>
+</div>
+
+<!-- SLIDE 4: CÓMO DJANGO PERSISTE LA SESIÓN -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Sessions</div>
+        <h1>Cómo Django persiste la sesión internamente</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Lo que la cookie guarda — casi nada</strong></p>
+                    <p>Solo un identificador único llamado <code>session_key</code> — una cadena de 32 caracteres aleatorios como <code>abc123xyz...</code>. Nunca datos reales.</p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Lo que la tabla <code>django_session</code> guarda</strong></p>
+                    <p>Los datos reales de la sesión, serializados (codificados) en un texto. Busca esa tabla en tu proyecto:</p>
+                </div>
+                <div class="code-block" style="margin-top: 10px;">
+                    <pre><span class="code-line">python manage.py dbshell</span>
+<span class="code-line">SELECT session_key, expire_date</span>
+<span class="code-line">FROM django_session;</span></pre>
+                </div>
+                <div class="success-box" style="margin-top: 10px;">
+                    <p>Esta separación es la clave de seguridad — si alguien intercepta la cookie, solo obtiene un identificador inútil, no los datos reales que están en el servidor.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>¿Por qué no guardar los datos directamente en la cookie?</h4>
+                    <div class="warning-box">
+                        <p><strong>Las cookies son visibles en el navegador</strong> — cualquiera puede abrirlas con las DevTools. Si guardaran el nombre del usuario, su id, o cualquier dato real, sería un riesgo de privacidad grave.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p><strong>Las cookies pueden modificarse</strong> — si el <code>user_id</code> estuviera en la cookie, alguien podría cambiarlo manualmente a otro número y hacerse pasar por otro usuario.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>Con el esquema de Django: <code>session_key</code> en cookie → datos reales en BD del servidor. El atacante solo puede robar una llave que apunta a una puerta en el servidor — no los datos en sí.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">4</div>
+    </div>
+</div>
+
+<!-- SLIDE 5: REQUEST.SESSION -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Sessions</div>
+        <h1><code>request.session</code> — leer, escribir y eliminar datos</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong><code>request.session</code> se comporta como un diccionario Python</strong> — las mismas operaciones, pero los cambios se persisten automáticamente en la BD al terminar la petición.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Guardar un valor</span></span>
+<span class="code-line">request.session[<span class="code-value">'ultima_nota_vista'</span>] = nota.id</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Leer — con default si no existe (recomendado)</span></span>
+<span class="code-line">ultima = request.session.get(<span class="code-value">'ultima_nota_vista'</span>, <span class="code-value">None</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Leer sin default — lanza KeyError si no existe</span></span>
+<span class="code-line">ultima = request.session[<span class="code-value">'ultima_nota_vista'</span>]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Eliminar una clave específica</span></span>
+<span class="code-line"><span class="code-tag">del</span> request.session[<span class="code-value">'ultima_nota_vista'</span>]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Limpiar toda la sesión</span></span>
+<span class="code-line">request.session.flush()</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Ejemplo real — contador de visitas en Notas</h4>
+                    <div class="code-block">
+                        <pre><span class="code-line"><span class="code-tag">def</span> <span class="code-attr">detalle_nota</span>(request, id):</span>
+<span class="code-line">    nota = get_object_or_404(Nota, id=id,</span>
+<span class="code-line">                             usuario=request.user)</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-comment"># Leer el contador actual (0 si es la primera vez)</span></span>
+<span class="code-line">    key = <span class="code-value">f'visitas_nota_{id}'</span></span>
+<span class="code-line">    visitas = request.session.get(key, <span class="code-value">0</span>)</span>
+<span class="code-line">    visitas += <span class="code-value">1</span></span>
+<span class="code-line">    request.session[key] = visitas</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-tag">return</span> render(request, <span class="code-value">'notas/detalle.html'</span>, {</span>
+<span class="code-line">        <span class="code-value">'nota'</span>: nota,</span>
+<span class="code-line">        <span class="code-value">'visitas'</span>: visitas</span>
+<span class="code-line">    })</span></pre>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p><strong>Siempre usa <code>.get(clave, default)</code></strong> en vez de acceso directo con <code>[]</code> — si la clave no existe todavía, <code>[]</code> lanza <code>KeyError</code> y rompe la vista.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">5</div>
+    </div>
+</div>
+
+<!-- SLIDE 6: SESIÓN VS AUTENTICACIÓN -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Sessions</div>
+        <h1>Sesión vs autenticación — no son lo mismo</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>La autenticación usa sesión, pero sesión no implica autenticación.</strong> Un usuario anónimo que nunca inició sesión igual tiene una sesión activa en Django — se creó en su primera visita al sitio.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Sesión — disponible siempre, para cualquier usuario</span></span>
+<span class="code-line">request.session[<span class="code-value">'carrito'</span>] = [<span class="code-value">1</span>, <span class="code-value">2</span>, <span class="code-value">3</span>]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Autenticación — solo si el usuario inició sesión</span></span>
+<span class="code-line"><span class="code-tag">if</span> request.user.is_authenticated:</span>
+<span class="code-line">    print(request.user.username)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Son dos cosas distintas accesibles en el mismo request</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Lo que pasa al hacer login y logout</h4>
+                    <div class="note-box">
+                        <p><strong>Al hacer <code>login(request, user)</code></strong> — Django guarda el <code>user.id</code> dentro de los datos de la sesión actual. A partir de ahí, <code>request.user</code> ya no es un usuario anónimo.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Al hacer <code>logout(request)</code></strong> — Django destruye la sesión actual y crea una nueva vacía. El <code>session_key</code> en la cookie deja de ser válido.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p><strong>Un detalle importante de seguridad:</strong> cualquier dato que guardes en <code>request.session</code> antes del login, el usuario lo conserva después de autenticarse — a menos que llames <code>request.session.flush()</code> explícitamente. Django lo hace automáticamente al hacer login para prevenir "session fixation attacks".</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">6</div>
+    </div>
+</div>
+
+<!-- SLIDE 7: CONFIGURACIÓN Y SEGURIDAD DE SESIONES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Sessions</div>
+        <h1>Configuración y seguridad de sesiones</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Variables de configuración en <code>settings.py</code></strong> que controlan el comportamiento de las sesiones:</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Cuánto dura la sesión — default: 2 semanas</span></span>
+<span class="code-line">SESSION_COOKIE_AGE = <span class="code-value">1209600</span>  <span class="code-comment"># en segundos</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Expira al cerrar el navegador</span></span>
+<span class="code-line">SESSION_EXPIRE_AT_BROWSER_CLOSE = <span class="code-value">False</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Solo enviar cookie por HTTPS (producción)</span></span>
+<span class="code-line">SESSION_COOKIE_SECURE = <span class="code-value">True</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Impedir que JavaScript lea la cookie</span></span>
+<span class="code-line">SESSION_COOKIE_HTTPONLY = <span class="code-value">True</span>  <span class="code-comment"># default</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Por qué cada opción importa</h4>
+                    <div class="note-box">
+                        <p><strong><code>SESSION_COOKIE_SECURE = True</code></strong> — en producción con HTTPS, evita que la cookie viaje en texto plano si alguien intercepta el tráfico de red. En desarrollo queda en <code>False</code> porque no hay HTTPS local.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong><code>SESSION_COOKIE_HTTPONLY = True</code></strong> — impide que JavaScript del navegador acceda a la cookie con <code>document.cookie</code>. Protege contra ataques XSS (Cross-Site Scripting) que intenten robar el <code>session_key</code>.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p><strong>Nunca guardes en <code>request.session</code>:</strong> contraseñas, tokens de acceso externos, datos bancarios, ni ningún dato sensible. La sesión está diseñada para datos de navegación, no para información crítica.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">7</div>
+    </div>
+</div>
+
+<!-- SLIDE 8: QUIZ BLOQUE 1 - Q1 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Sessions (1/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Un usuario abre el navegador y visita tu sitio por primera vez, sin iniciar sesión. ¿Qué contiene exactamente la cookie <code>sessionid</code> que Django le envía?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> El nombre de usuario y su id, serializados en JSON</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — los datos reales nunca viajan en la cookie, solo el identificador</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Solo un <code>session_key</code> — una cadena aleatoria que sirve de identificador para buscar los datos reales en la base de datos</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Nada — la cookie solo se crea cuando el usuario inicia sesión</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django crea la sesión desde la primera petición, aunque el usuario sea anónimo</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Todos los datos de <code>request.session</code> encriptados</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — los datos de sesión se guardan en la BD del servidor, no en la cookie</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b1-q1" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) La cookie solo contiene el <code>session_key</code> — un identificador único, nada más.</strong> Los datos reales de la sesión (quién es el usuario, qué lleva en el carrito, etc.) se guardan en la tabla <code>django_session</code> en el servidor. La cookie funciona como una "llave": le dice a Django "busca la sesión con este id y dame sus datos". Si alguien roba la cookie, solo obtiene esa llave — sin acceso a los datos directamente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">8</div>
+    </div>
+</div>
+
+<!-- SLIDE 9: QUIZ BLOQUE 1 - Q2 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Sessions (2/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        En una vista escribes <code>contador = request.session['visitas']</code>, pero es la primera vez que el usuario visita esa página. ¿Qué ocurre?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Retorna <code>None</code> porque la clave no existe todavía</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — el acceso con <code>[]</code> no retorna None, lanza una excepción</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Retorna <code>0</code> como valor por defecto automático</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django no asigna defaults automáticos, ese comportamiento hay que pedirlo explícitamente con <code>.get()</code></span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Lanza <code>KeyError: 'visitas'</code> y rompe la vista con error 500</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Crea automáticamente la clave con valor vacío</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — el acceso con <code>[]</code> no crea la clave, solo la busca</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b1-q2" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>C) <code>request.session['clave']</code> lanza <code>KeyError</code> si la clave no existe</strong> — igual que con un diccionario Python normal. La forma segura es siempre <code>request.session.get('visitas', 0)</code>: si la clave existe, retorna su valor; si no existe, retorna el default (<code>0</code> en este caso) sin lanzar ningún error. Esto es especialmente importante en la primera visita del usuario, cuando la sesión todavía está vacía.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">9</div>
+    </div>
+</div>
+
+<!-- SLIDE 10: QUIZ BLOQUE 1 - Q3 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Sessions (3/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Un usuario no ha iniciado sesión (<code>request.user.is_authenticated == False</code>). ¿Puede la vista guardar datos en <code>request.session</code>?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> No — <code>request.session</code> solo está disponible para usuarios autenticados</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — la sesión es independiente de la autenticación</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Sí — la sesión existe independientemente de si el usuario inició sesión o no</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Solo si la vista no tiene <code>@login_required</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — <code>@login_required</code> no afecta la disponibilidad de <code>request.session</code></span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Solo puede leer datos de sesión, no escribir</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — puede tanto leer como escribir datos de sesión aunque no esté autenticado</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b1-q3" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) Sesión y autenticación son dos sistemas independientes.</strong> La sesión se crea desde la primera visita del usuario, aunque sea completamente anónimo. Esto permite funcionalidades como carritos de compra sin registro, preferencias de idioma para visitantes, o contadores de visita — todo sin que el usuario haya iniciado sesión nunca. La autenticación usa la sesión por debajo, pero la sesión no requiere autenticación.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">10</div>
+    </div>
+</div>
+
+<!-- SLIDE 11: QUIZ BLOQUE 1 - Q4 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Sessions (4/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        ¿Qué hace exactamente <code>request.session.flush()</code> y cuándo conviene usarlo?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Elimina solo la clave <code>flush</code> de la sesión si existe</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — no existe ninguna clave llamada "flush", es un método de la sesión</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Guarda todos los cambios pendientes de la sesión en la base de datos</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — eso lo hace Django automáticamente al terminar cada petición, no es el propósito de flush</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Destruye la sesión completa y crea una nueva vacía — útil al hacer logout para evitar que datos de sesión anteriores persistan</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Elimina la cookie del navegador del usuario</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django no puede eliminar cookies directamente desde el servidor, solo puede expirarlas enviando una nueva con fecha pasada</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b1-q4" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>C) <code>flush()</code> destruye la sesión actual y crea una completamente nueva y vacía.</strong> Se usa típicamente al hacer logout manual — Django's <code>logout()</code> ya lo llama internamente. También es útil cuando quieres garantizar que ningún dato de la sesión anterior (por ejemplo, datos de un usuario que acaba de cerrar sesión) sea accesible para el próximo usuario que use el mismo navegador.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">11</div>
+    </div>
+</div>
+
+<!-- SLIDE 12: EJERCICIO 1 INSTRUCCIONES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Ej. 1</div>
+        <h1>Ejercicio 1 — Usar <code>request.session</code> en proyecto Notas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Contexto</h3>
+                    <p style="color: white;">Vas a agregar dos funcionalidades de sesión al proyecto Notas: un contador de visitas por nota, y el registro de la última nota visitada — ambas sin tocar la base de datos, usando solo <code>request.session</code>.</p>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>Parte A — Contador de visitas</strong></p>
+                    <p>En la vista de detalle de una nota, usa <code>request.session</code> para contar cuántas veces ese usuario visitó esa nota específica en su sesión actual. La clave debe ser única por nota (usa el <code>id</code> de la nota en la clave). Muestra el contador en el template.</p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Parte B — Última nota visitada</strong></p>
+                    <p>En esa misma vista, guarda el <code>id</code> y el <code>titulo</code> de la nota actual como "última nota visitada". En el listado de notas, muestra un mensaje "Última nota visitada: [título]" si existe ese dato en sesión.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="note-box">
+                        <p><strong>Parte C — Verificar en dbshell</strong></p>
+                        <p>Después de visitar 2-3 notas, abre <code>python manage.py dbshell</code> y corre <code>SELECT session_key, session_data FROM django_session;</code>. Confirma que existe al menos un registro y que el <code>session_key</code> es una cadena aleatoria, no datos legibles directamente.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p>Usa siempre <code>request.session.get('clave', default)</code> para leer — nunca acceso directo con <code>[]</code>. Si la clave no existe todavía, la vista no debe romper.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>No necesitas crear vistas nuevas para este ejercicio — modifica las que ya existen (<code>lista_notas</code> y <code>detalle_nota</code> si las tienen, o créalas básicas si no).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Ej. 1</div>
+    </div>
+</div>
+
+<!-- SLIDE 13: EJERCICIO 1 SOLUCIÓN - PARTE 1 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Solución Ej. 1 — Parte 1</div>
+        <h1>Solución — vistas y URLs del proyecto Notas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <h3>notas/views.py</h3>
+                <div class="code-block">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.shortcuts <span class="code-tag">import</span> render, get_object_or_404</span>
+<span class="code-line"><span class="code-tag">from</span> .models <span class="code-tag">import</span> Nota</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">def</span> <span class="code-attr">lista_notas</span>(request):</span>
+<span class="code-line">    notas = Nota.objects.all()</span>
+<span class="code-line">    ultima = request.session.get(<span class="code-value">'ultima_nota'</span>, <span class="code-value">None</span>)</span>
+<span class="code-line">    <span class="code-tag">return</span> render(request, <span class="code-value">'notas/lista.html'</span>, {</span>
+<span class="code-line">        <span class="code-value">'notas'</span>: notas,</span>
+<span class="code-line">        <span class="code-value">'ultima_nota'</span>: ultima</span>
+<span class="code-line">    })</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">def</span> <span class="code-attr">detalle_nota</span>(request, id):</span>
+<span class="code-line">    nota = get_object_or_404(Nota, id=id)</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-comment"># Parte A — contador por nota</span></span>
+<span class="code-line">    key = <span class="code-value">f'visitas_nota_{id}'</span></span>
+<span class="code-line">    visitas = request.session.get(key, <span class="code-value">0</span>)</span>
+<span class="code-line">    visitas += <span class="code-value">1</span></span>
+<span class="code-line">    request.session[key] = visitas</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-comment"># Parte B — última nota visitada</span></span>
+<span class="code-line">    request.session[<span class="code-value">'ultima_nota'</span>] = {</span>
+<span class="code-line">        <span class="code-value">'id'</span>: nota.id,</span>
+<span class="code-line">        <span class="code-value">'titulo'</span>: nota.titulo</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="code-tag">return</span> render(request, <span class="code-value">'notas/detalle.html'</span>,</span>
+<span class="code-line">        {<span class="code-value">'nota'</span>: nota, <span class="code-value">'visitas'</span>: visitas}</span>
+<span class="code-line">    )</span></pre>
+                </div>
+            </div>
+            <div>
+                <h3>notas/urls.py</h3>
+                <div class="code-block">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.urls <span class="code-tag">import</span> path</span>
+<span class="code-line"><span class="code-tag">from</span> . <span class="code-tag">import</span> views</span>
+<span class="code-line"></span>
+<span class="code-line">urlpatterns = [</span>
+<span class="code-line">    path(<span class="code-value">''</span>, views.lista_notas, name=<span class="code-value">'lista_notas'</span>),</span>
+<span class="code-line">    path(<span class="code-value">'nota/&lt;int:id&gt;/'</span>, views.detalle_nota,</span>
+<span class="code-line">         name=<span class="code-value">'detalle_nota'</span>),</span>
+<span class="code-line">]</span></pre>
+                </div>
+                <h3 style="margin-top: 15px;">config/urls.py</h3>
+                <div class="code-block">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib <span class="code-tag">import</span> admin</span>
+<span class="code-line"><span class="code-tag">from</span> django.urls <span class="code-tag">import</span> path, include</span>
+<span class="code-line"></span>
+<span class="code-line">urlpatterns = [</span>
+<span class="code-line">    path(<span class="code-value">'admin/'</span>, admin.site.urls),</span>
+<span class="code-line">    path(<span class="code-value">''</span>, include(<span class="code-value">'notas.urls'</span>)),</span>
+<span class="code-line">]</span></pre>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>Sin login en este proyecto</strong> — las vistas usan <code>.all()</code> y <code>get_object_or_404(Nota, id=id)</code> sin filtro de usuario. El foco es demostrar <code>request.session</code>, no autenticación.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Sol. Ej. 1 — 1/2</div>
+    </div>
+</div>
+
+<!-- SLIDE 13B: EJERCICIO 1 SOLUCIÓN - PARTE 2 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Solución Ej. 1 — Parte 2</div>
+        <h1>Solución — templates del proyecto Notas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <h3>templates/notas/lista.html</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">{% extends 'base.html' %}</span>
+<span class="code-line">{% block title %}Mis Notas{% endblock %}</span>
+<span class="code-line">{% block content %}</span>
+<span class="code-line">&lt;h2&gt;Mis Notas&lt;/h2&gt;</span>
+<span class="code-line"></span>
+<span class="code-line">{% if ultima_nota %}</span>
+<span class="code-line">&lt;div class="alert alert-info"&gt;</span>
+<span class="code-line">    Última nota visitada:</span>
+<span class="code-line">    &lt;a href="{% url 'detalle_nota' ultima_nota.id %}"&gt;</span>
+<span class="code-line">        {{ ultima_nota.titulo }}</span>
+<span class="code-line">    &lt;/a&gt;</span>
+<span class="code-line">&lt;/div&gt;</span>
+<span class="code-line">{% endif %}</span>
+<span class="code-line"></span>
+<span class="code-line">&lt;div class="row"&gt;</span>
+<span class="code-line">{% for nota in notas %}</span>
+<span class="code-line">    &lt;div class="col-md-6 mb-3"&gt;</span>
+<span class="code-line">        &lt;div class="card"&gt;</span>
+<span class="code-line">            &lt;div class="card-body"&gt;</span>
+<span class="code-line">                &lt;h5&gt;{{ nota.titulo }}&lt;/h5&gt;</span>
+<span class="code-line">                &lt;span class="badge bg-secondary"&gt;</span>
+<span class="code-line">                    {{ nota.get_categoria_display }}</span>
+<span class="code-line">                &lt;/span&gt;</span>
+<span class="code-line">                &lt;p&gt;{{ nota.contenido|truncatewords:15 }}&lt;/p&gt;</span>
+<span class="code-line">                &lt;a href="{% url 'detalle_nota' nota.id %}"</span>
+<span class="code-line">                   class="btn btn-sm btn-outline-primary"&gt;</span>
+<span class="code-line">                    Ver nota</span>
+<span class="code-line">                &lt;/a&gt;</span>
+<span class="code-line">            &lt;/div&gt;</span>
+<span class="code-line">        &lt;/div&gt;</span>
+<span class="code-line">    &lt;/div&gt;</span>
+<span class="code-line">{% empty %}</span>
+<span class="code-line">    &lt;p class="text-muted"&gt;No hay notas todavía.&lt;/p&gt;</span>
+<span class="code-line">{% endfor %}</span>
+<span class="code-line">&lt;/div&gt;</span>
+<span class="code-line">{% endblock %}</span></pre>
+                </div>
+            </div>
+            <div>
+                <h3>templates/notas/detalle.html</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">{% extends 'base.html' %}</span>
+<span class="code-line">{% block title %}{{ nota.titulo }}{% endblock %}</span>
+<span class="code-line">{% block content %}</span>
+<span class="code-line">&lt;div class="card"&gt;</span>
+<span class="code-line">    &lt;div class="card-body"&gt;</span>
+<span class="code-line">        &lt;h2&gt;{{ nota.titulo }}&lt;/h2&gt;</span>
+<span class="code-line">        &lt;span class="badge bg-secondary"&gt;</span>
+<span class="code-line">            {{ nota.get_categoria_display }}</span>
+<span class="code-line">        &lt;/span&gt;</span>
+<span class="code-line">        {% if nota.favorita %}</span>
+<span class="code-line">        &lt;span class="badge bg-warning text-dark"&gt;</span>
+<span class="code-line">            ⭐ Favorita</span>
+<span class="code-line">        &lt;/span&gt;</span>
+<span class="code-line">        {% endif %}</span>
+<span class="code-line">        &lt;p class="mt-3"&gt;{{ nota.contenido }}&lt;/p&gt;</span>
+<span class="code-line">        &lt;hr&gt;</span>
+<span class="code-line">        &lt;small class="text-muted"&gt;</span>
+<span class="code-line">            Creado: {{ nota.fecha_creacion }}</span>
+<span class="code-line">        &lt;/small&gt;</span>
+<span class="code-line">        &lt;div class="mt-2"&gt;</span>
+<span class="code-line">            &lt;span class="badge bg-info"&gt;</span>
+<span class="code-line">                Visitas en esta sesión: {{ visitas }}</span>
+<span class="code-line">            &lt;/span&gt;</span>
+<span class="code-line">        &lt;/div&gt;</span>
+<span class="code-line">        &lt;a href="{% url 'lista_notas' %}"</span>
+<span class="code-line">           class="btn btn-link mt-3"&gt;</span>
+<span class="code-line">            ← Volver al listado</span>
+<span class="code-line">        &lt;/a&gt;</span>
+<span class="code-line">    &lt;/div&gt;</span>
+<span class="code-line">&lt;/div&gt;</span>
+<span class="code-line">{% endblock %}</span></pre>
+                </div>
+                <div class="success-box" style="margin-top: 15px;">
+                    <p><strong>Verificación esperada:</strong> entrar al detalle varias veces incrementa el contador de visitas. Navegar al listado muestra el alert azul con la última nota visitada. Abrir otra pestaña del navegador (nueva sesión) empieza el contador desde 0.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Sol. Ej. 1 — 2/2</div>
+    </div>
+</div>
+
+<!-- SLIDE 14: QUÉ ES MESSAGES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Messages</div>
+        <h1><code>django.contrib.messages</code> — feedback temporal sin base de datos</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="warning-box">
+                    <h3>El problema que resuelve</h3>
+                    <p>Después de crear, editar o eliminar una nota, la vista llama a <code>redirect()</code>. Ese redirect es una nueva petición HTTP — no se puede pasar contexto con <code>render()</code>. ¿Cómo le dices al usuario "tu nota fue creada exitosamente"?</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment">┌────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 1. Vista escribe mensaje               │</span></span>
+<span class="code-line"><span class="code-comment">│    messages.success(request, 'Creada') │</span></span>
+<span class="code-line"><span class="code-comment">└──────────────┬─────────────────────────┘</span></span>
+<span class="code-line">               <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 2. redirect() — nueva petición        │</span></span>
+<span class="code-line"><span class="code-comment">└──────────────┬─────────────────────────┘</span></span>
+<span class="code-line">               <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 3. Template lee {{ messages }}         │</span></span>
+<span class="code-line"><span class="code-comment">│    y muestra el alert                  │</span></span>
+<span class="code-line"><span class="code-comment">└──────────────┬─────────────────────────┘</span></span>
+<span class="code-line">               <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌────────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 4. Mensaje se borra automáticamente   │</span></span>
+<span class="code-line"><span class="code-comment">│    después de ser mostrado una vez     │</span></span>
+<span class="code-line"><span class="code-comment">└────────────────────────────────────────┘</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>¿Cómo persiste el mensaje entre el redirect y la siguiente petición?</h4>
+                    <div class="note-box">
+                        <p><strong>Messages usa la sesión por debajo</strong> — guarda el mensaje en <code>request.session</code> temporalmente. Cuando el template lo muestra, Django lo borra automáticamente de la sesión.</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Por eso <code>django.contrib.messages</code> y <code>django.contrib.sessions</code> aparecen juntos en <code>INSTALLED_APPS</code> e <code>INSTALLED_MIDDLEWARE</code> — messages depende de sessions para funcionar.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Sin messages,</strong> la alternativa sería guardar y borrar el mensaje manualmente en <code>request.session</code> en cada vista — exactamente lo que messages ya hace por ustedes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">14</div>
+    </div>
+</div>
+
+<!-- SLIDE 15: NIVELES DE MENSAJE -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Messages</div>
+        <h1>Niveles de mensaje — success, error, warning, info, debug</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Hay 5 niveles predefinidos</strong>, cada uno con un valor numérico que indica su "gravedad". Django solo muestra mensajes cuyo nivel sea mayor o igual al <code>MESSAGE_LEVEL</code> configurado (default: <code>INFO = 20</code>).</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib <span class="code-tag">import</span> messages</span>
+<span class="code-line"></span>
+<span class="code-line">messages.debug(request, <span class="code-value">'Info de depuración'</span>)    <span class="code-comment"># 10</span></span>
+<span class="code-line">messages.info(request, <span class="code-value">'Información general'</span>)    <span class="code-comment"># 20</span></span>
+<span class="code-line">messages.success(request, <span class="code-value">'Operación exitosa'</span>)   <span class="code-comment"># 25</span></span>
+<span class="code-line">messages.warning(request, <span class="code-value">'Ten cuidado'</span>)         <span class="code-comment"># 30</span></span>
+<span class="code-line">messages.error(request, <span class="code-value">'Algo salió mal'</span>)        <span class="code-comment"># 40</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Mapeo con Bootstrap — cómo se usa <code>message.tags</code></h4>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>Nivel Django</th><th><code>message.tags</code></th><th>Clase Bootstrap</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><code>debug</code></td><td><code>'debug'</code></td><td><code>alert-secondary</code></td></tr>
+                                <tr><td><code>info</code></td><td><code>'info'</code></td><td><code>alert-info</code></td></tr>
+                                <tr><td><code>success</code></td><td><code>'success'</code></td><td><code>alert-success</code></td></tr>
+                                <tr><td><code>warning</code></td><td><code>'warning'</code></td><td><code>alert-warning</code></td></tr>
+                                <tr><td><code>error</code></td><td><code>'error'</code></td><td><code>alert-danger</code></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p><code>message.tags</code> retorna <code>'error'</code> pero Bootstrap espera <code>'danger'</code>. Para que el mapeo sea automático, se puede configurar en <code>settings.py</code> con <code>MESSAGE_TAGS</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">15</div>
+    </div>
+</div>
+
+<!-- SLIDE 16: MESSAGES EN VISTAS Y TEMPLATES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Messages</div>
+        <h1>Integrar messages en vistas y templates</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>En la vista</strong> — se llama <code>messages.success()</code> antes del <code>redirect()</code>:</p>
+                </div>
+                <div class="code-block" style="margin-top: 10px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib <span class="code-tag">import</span> messages</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">def</span> <span class="code-attr">crear_nota</span>(request):</span>
+<span class="code-line">    <span class="code-tag">if</span> request.method == <span class="code-value">'POST'</span>:</span>
+<span class="code-line">        Nota.objects.create(</span>
+<span class="code-line">            usuario=request.user,</span>
+<span class="code-line">            titulo=request.POST[<span class="code-value">'titulo'</span>],</span>
+<span class="code-line">            contenido=request.POST[<span class="code-value">'contenido'</span>],</span>
+<span class="code-line">            categoria=request.POST[<span class="code-value">'categoria'</span>]</span>
+<span class="code-line">        )</span>
+<span class="code-line">        messages.success(request,</span>
+<span class="code-line">            <span class="code-value">'Nota creada correctamente.'</span>)</span>
+<span class="code-line">        <span class="code-tag">return</span> redirect(<span class="code-value">'lista_notas'</span>)</span>
+<span class="code-line">    <span class="code-tag">return</span> render(request, <span class="code-value">'notas/form.html'</span>)</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>En <code>base.html</code> — bloque de mensajes</h4>
+                    <div class="code-block">
+                        <pre><span class="code-line"><span class="code-comment">&lt;!-- Configurar error→danger en settings.py --&gt;</span></span>
+<span class="code-line"><span class="code-comment"># MESSAGE_TAGS = {messages.ERROR: 'danger'}</span></span>
+<span class="code-line"></span>
+<span class="code-line">{% if messages %}</span>
+<span class="code-line">{% for message in messages %}</span>
+<span class="code-line">&lt;div class="alert alert-{{ message.tags }}</span>
+<span class="code-line">     alert-dismissible fade show"&gt;</span>
+<span class="code-line">    {{ message }}</span>
+<span class="code-line">    &lt;button type="button" class="btn-close"</span>
+<span class="code-line">            data-bs-dismiss="alert"&gt;&lt;/button&gt;</span>
+<span class="code-line">&lt;/div&gt;</span>
+<span class="code-line">{% endfor %}</span>
+<span class="code-line">{% endif %}</span></pre>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Puesto en <code>base.html</code>, el bloque de mensajes aparece en <strong>todas las páginas</strong> automáticamente — sin repetir el código en cada template.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">16</div>
+    </div>
+</div>
+
+<!-- SLIDE 17: QUIZ BLOQUE 2 - Q1 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Messages (1/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        ¿Por qué <code>django.contrib.messages</code> necesita <code>django.contrib.sessions</code> para funcionar?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> No depende de sessions — messages guarda los datos directamente en la base de datos en una tabla propia</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — no tiene tabla propia, usa la sesión para persistir entre peticiones</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Porque el mensaje debe persistir entre el redirect y la siguiente petición — y la única forma de hacerlo sin base de datos propia es usando la sesión</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Porque messages necesita saber quién es el usuario, y eso solo se puede obtener desde la sesión</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — el usuario viene de auth, no de sessions directamente</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> No depende de sessions — messages guarda los datos en la cookie del navegador directamente</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — el backend por defecto de messages usa la sesión, no la cookie directamente</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b2-q1" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) El desafío de messages es persistir datos entre dos peticiones HTTP separadas por un redirect.</strong> Como HTTP es sin estado, la única forma de "recordar" el mensaje entre la petición que lo genera y la que lo muestra, es guardarlo temporalmente en algún almacenamiento que sobreviva entre peticiones. Sessions resuelve exactamente eso — messages usa la sesión como almacenamiento temporal, y la borra automáticamente después de mostrarla una vez.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">17</div>
+    </div>
+</div>
+
+<!-- SLIDE 18: QUIZ BLOQUE 2 - Q2 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Messages (2/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        El usuario intenta guardar una nota pero el título llega vacío. ¿Qué nivel de mensaje es más apropiado para informarle?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> <code>messages.success()</code> — para confirmar que el sistema recibió la petición</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — success se usa para operaciones exitosas, no para errores</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> <code>messages.debug()</code> — para registrar que hubo un intento fallido</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — debug es para información de depuración técnica, no para feedback al usuario final</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> <code>messages.warning()</code> — es solo una advertencia, no un error grave</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — warning se usa para situaciones que requieren atención pero no impiden la operación. Aquí la operación SÍ fue impedida</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> <code>messages.error()</code> — la operación falló y el usuario debe saberlo claramente</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b2-q2" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>D) <code>messages.error()</code> es el nivel correcto cuando una operación falla.</strong> La semántica de cada nivel importa para la experiencia de usuario: <code>success</code> (todo salió bien), <code>info</code> (información neutral), <code>warning</code> (atención requerida pero operación completada), <code>error</code> (la operación no se realizó). En el template, <code>error</code> se renderiza con <code>alert-danger</code> de Bootstrap — el color rojo indica claramente que algo no funcionó.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">18</div>
+    </div>
+</div>
+
+<!-- SLIDE 19: QUIZ BLOQUE 2 - Q3 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Messages (3/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        El usuario creó una nota, vio el mensaje "Nota creada exitosamente", y luego recargó la página. ¿Sigue viendo el mensaje?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Sí — el mensaje se muestra mientras dure la sesión activa</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — los mensajes son de un solo uso, se borran al ser mostrados</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> No — Django borra el mensaje de la sesión después de mostrarlo una vez</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Depende — si el usuario no cerró el alert con el botón ✕, el mensaje persiste</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — el botón de cierre es solo visual (JavaScript de Bootstrap), Django ya borró el mensaje de la sesión cuando lo mostró</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Sí — el mensaje se repite hasta que el usuario navegue a otra página</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — recargar la página ya es una nueva petición, y el mensaje fue consumido en la primera vez que se mostró</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b2-q3" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) Los messages son "one-time" — se consumen al ser mostrados.</strong> Cuando el template itera <code>{% for message in messages %}</code>, Django automáticamente borra esos mensajes de la sesión. Al recargar la página, la sesión ya no tiene ningún mensaje pendiente y el template no muestra nada. Esto es por diseño: el feedback de una operación solo es relevante inmediatamente después de realizarla, no en visitas posteriores.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">19</div>
+    </div>
+</div>
+
+<!-- SLIDE 20: QUIZ BLOQUE 2 - Q4 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Messages (4/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        ¿Cuál es la diferencia principal entre usar <code>messages</code> y usar directamente <code>request.session</code> para pasar un aviso al usuario?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> No hay diferencia — messages es solo un alias más corto de request.session</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — messages agrega comportamiento que session no tiene por sí solo</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Messages agrega niveles semánticos, se borra automáticamente al mostrarse, y su integración con templates ya está resuelta — session requeriría implementar todo eso a mano</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Messages es más rápido porque no usa la base de datos</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — messages sí usa la base de datos por debajo a través de la sesión</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Session puede mostrar múltiples mensajes; messages solo uno por petición</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — messages puede acumular múltiples mensajes y mostrarlos todos en el template</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b2-q4" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) Messages es una capa de abstracción sobre session que resuelve automáticamente tres problemas.</strong> Si usaran session directamente, tendrían que: (1) elegir y recordar el nombre de la clave, (2) borrarlo manualmente después de mostrarlo para que no se repita, y (3) codificar en el template la lógica de cuándo mostrarlo. Messages hace todo eso por ustedes, y agrega niveles semánticos que permiten estilizar el feedback según su importancia.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">20</div>
+    </div>
+</div>
+
+<!-- SLIDE 21: EJERCICIO 2 INSTRUCCIONES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Ej. 2</div>
+        <h1>Ejercicio 2 — Agregar messages al proyecto Notas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Contexto</h3>
+                    <p style="color: white;">El proyecto ya tiene el bloque de messages en <code>base.html</code> — está listo para mostrarlos. Lo que falta es agregar las vistas de crear y eliminar notas, y disparar mensajes en cada operación.</p>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>Paso 1 — Agregar vista <code>crear_nota</code> en views.py</strong></p>
+                    <p>Crea la función <code>crear_nota(request)</code>. Si es POST, crea la nota con los datos del formulario y llama <code>messages.success()</code> antes del redirect. Si es GET, renderiza un formulario vacío.</p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Paso 2 — Agregar vista <code>eliminar_nota</code> en views.py</strong></p>
+                    <p>Crea la función <code>eliminar_nota(request, id)</code>. Si es POST, elimina la nota y llama <code>messages.success()</code>. Si es GET, muestra confirmación.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="note-box">
+                        <p><strong>Paso 3 — Registrar las rutas en urls.py</strong></p>
+                        <p>Agrega las rutas <code>'crear/'</code> y <code>'nota/&lt;int:id&gt;/eliminar/'</code> en <code>notas/urls.py</code>.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Paso 4 — Crear los templates</strong></p>
+                        <p>Crea <code>notas/form.html</code> con un formulario POST simple (título, contenido, categoría). Crea <code>notas/confirmar_eliminar.html</code> con el patrón GET/POST de confirmación.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Paso 5 — Agregar botón "Nueva nota" en lista.html</strong></p>
+                        <p>En <code>lista.html</code>, agrega un botón que apunte a <code>{% url 'crear_nota' %}</code>.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p>El bloque de messages ya existe en <code>base.html</code> — no hay que tocarlo. Solo necesitas importar <code>messages</code> en <code>views.py</code> y llamarlo antes de cada <code>redirect()</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Ej. 2</div>
+    </div>
+</div>
+
+<!-- SLIDE 22: EJERCICIO 2 SOLUCIÓN PARTE 1 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Solución Ej. 2 — Parte 1</div>
+        <h1>Solución — messages en vistas y rutas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <h3>notas/views.py — vistas nuevas</h3>
+                <div class="code-block">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.shortcuts <span class="code-tag">import</span> render, get_object_or_404, redirect</span>
+<span class="code-line"><span class="code-tag">from</span> django.contrib <span class="code-tag">import</span> messages</span>
+<span class="code-line"><span class="code-tag">from</span> .models <span class="code-tag">import</span> Nota</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">def</span> <span class="code-attr">crear_nota</span>(request):</span>
+<span class="code-line">    <span class="code-tag">if</span> request.method == <span class="code-value">'POST'</span>:</span>
+<span class="code-line">        titulo = request.POST.get(<span class="code-value">'titulo'</span>, <span class="code-value">''</span>)</span>
+<span class="code-line">        <span class="code-tag">if not</span> titulo:</span>
+<span class="code-line">            messages.error(request, <span class="code-value">'El título es obligatorio.'</span>)</span>
+<span class="code-line">            <span class="code-tag">return</span> render(request, <span class="code-value">'notas/form.html'</span>)</span>
+<span class="code-line">        Nota.objects.create(</span>
+<span class="code-line">            titulo=titulo,</span>
+<span class="code-line">            contenido=request.POST.get(<span class="code-value">'contenido'</span>, <span class="code-value">''</span>),</span>
+<span class="code-line">            categoria=request.POST.get(<span class="code-value">'categoria'</span>, <span class="code-value">'personal'</span>),</span>
+<span class="code-line">            usuario_id=<span class="code-value">1</span>  <span class="code-comment"># usuario fijo para demo</span></span>
+<span class="code-line">        )</span>
+<span class="code-line">        messages.success(request, <span class="code-value">'Nota creada correctamente.'</span>)</span>
+<span class="code-line">        <span class="code-tag">return</span> redirect(<span class="code-value">'lista_notas'</span>)</span>
+<span class="code-line">    <span class="code-tag">return</span> render(request, <span class="code-value">'notas/form.html'</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">def</span> <span class="code-attr">eliminar_nota</span>(request, id):</span>
+<span class="code-line">    nota = get_object_or_404(Nota, id=id)</span>
+<span class="code-line">    <span class="code-tag">if</span> request.method == <span class="code-value">'POST'</span>:</span>
+<span class="code-line">        nota.delete()</span>
+<span class="code-line">        messages.success(request, <span class="code-value">'Nota eliminada.'</span>)</span>
+<span class="code-line">        <span class="code-tag">return</span> redirect(<span class="code-value">'lista_notas'</span>)</span>
+<span class="code-line">    <span class="code-tag">return</span> render(request, <span class="code-value">'notas/confirmar_eliminar.html'</span>,</span>
+<span class="code-line">        {<span class="code-value">'nota'</span>: nota})</span></pre>
+                </div>
+            </div>
+            <div>
+                <h3>notas/urls.py — rutas agregadas</h3>
+                <div class="code-block">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.urls <span class="code-tag">import</span> path</span>
+<span class="code-line"><span class="code-tag">from</span> . <span class="code-tag">import</span> views</span>
+<span class="code-line"></span>
+<span class="code-line">urlpatterns = [</span>
+<span class="code-line">    path(<span class="code-value">''</span>, views.lista_notas, name=<span class="code-value">'lista_notas'</span>),</span>
+<span class="code-line">    path(<span class="code-value">'nota/&lt;int:id&gt;/'</span>, views.detalle_nota,</span>
+<span class="code-line">         name=<span class="code-value">'detalle_nota'</span>),</span>
+<span class="code-line">    path(<span class="code-value">'crear/'</span>, views.crear_nota,</span>
+<span class="code-line">         name=<span class="code-value">'crear_nota'</span>),</span>
+<span class="code-line">    path(<span class="code-value">'nota/&lt;int:id&gt;/eliminar/'</span>, views.eliminar_nota,</span>
+<span class="code-line">         name=<span class="code-value">'eliminar_nota'</span>),</span>
+<span class="code-line">]</span></pre>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>Sobre <code>usuario_id=1</code>:</strong> como el proyecto no tiene login, se fija el id del superusuario creado al inicio. En un proyecto real, sería <code>usuario=request.user</code>.</p>
+                </div>
+                <div class="success-box" style="margin-top: 10px;">
+                    <p>El bloque de messages en <code>base.html</code> ya estaba — no se toca. Los mensajes aparecen automáticamente al redirigir a la lista.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Sol. Ej. 2 — 1/2</div>
+    </div>
+</div>
+
+<!-- SLIDE 22B: EJERCICIO 2 SOLUCIÓN PARTE 2 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Solución Ej. 2 — Parte 2</div>
+        <h1>Solución — templates de messages</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <h3>templates/notas/form.html</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">{% extends 'base.html' %}</span>
+<span class="code-line">{% block title %}Nueva Nota{% endblock %}</span>
+<span class="code-line">{% block content %}</span>
+<span class="code-line">&lt;h2&gt;Nueva Nota&lt;/h2&gt;</span>
+<span class="code-line">&lt;form method="post"&gt;</span>
+<span class="code-line">    {% csrf_token %}</span>
+<span class="code-line">    &lt;div class="mb-3"&gt;</span>
+<span class="code-line">        &lt;label class="form-label"&gt;Título&lt;/label&gt;</span>
+<span class="code-line">        &lt;input type="text" name="titulo"</span>
+<span class="code-line">               class="form-control" required&gt;</span>
+<span class="code-line">    &lt;/div&gt;</span>
+<span class="code-line">    &lt;div class="mb-3"&gt;</span>
+<span class="code-line">        &lt;label class="form-label"&gt;Categoría&lt;/label&gt;</span>
+<span class="code-line">        &lt;select name="categoria" class="form-select"&gt;</span>
+<span class="code-line">            &lt;option value="personal"&gt;Personal&lt;/option&gt;</span>
+<span class="code-line">            &lt;option value="trabajo"&gt;Trabajo&lt;/option&gt;</span>
+<span class="code-line">            &lt;option value="estudio"&gt;Estudio&lt;/option&gt;</span>
+<span class="code-line">        &lt;/select&gt;</span>
+<span class="code-line">    &lt;/div&gt;</span>
+<span class="code-line">    &lt;div class="mb-3"&gt;</span>
+<span class="code-line">        &lt;label class="form-label"&gt;Contenido&lt;/label&gt;</span>
+<span class="code-line">        &lt;textarea name="contenido"</span>
+<span class="code-line">                  class="form-control" rows="4"&gt;&lt;/textarea&gt;</span>
+<span class="code-line">    &lt;/div&gt;</span>
+<span class="code-line">    &lt;button type="submit" class="btn btn-primary"&gt;</span>
+<span class="code-line">        Guardar</span>
+<span class="code-line">    &lt;/button&gt;</span>
+<span class="code-line">    &lt;a href="{% url 'lista_notas' %}"</span>
+<span class="code-line">       class="btn btn-link"&gt;Cancelar&lt;/a&gt;</span>
+<span class="code-line">&lt;/form&gt;</span>
+<span class="code-line">{% endblock %}</span></pre>
+                </div>
+            </div>
+            <div>
+                <h3>templates/notas/confirmar_eliminar.html</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">{% extends 'base.html' %}</span>
+<span class="code-line">{% block title %}Eliminar nota{% endblock %}</span>
+<span class="code-line">{% block content %}</span>
+<span class="code-line">&lt;div class="card border-danger"&gt;</span>
+<span class="code-line">    &lt;div class="card-body"&gt;</span>
+<span class="code-line">        &lt;h4 class="text-danger"&gt;</span>
+<span class="code-line">            ¿Eliminar esta nota?</span>
+<span class="code-line">        &lt;/h4&gt;</span>
+<span class="code-line">        &lt;p&gt;&lt;strong&gt;{{ nota.titulo }}&lt;/strong&gt;&lt;/p&gt;</span>
+<span class="code-line">        &lt;p&gt;{{ nota.contenido|truncatewords:20 }}&lt;/p&gt;</span>
+<span class="code-line">        &lt;form method="post"&gt;</span>
+<span class="code-line">            {% csrf_token %}</span>
+<span class="code-line">            &lt;button type="submit"</span>
+<span class="code-line">                    class="btn btn-danger"&gt;</span>
+<span class="code-line">                Sí, eliminar</span>
+<span class="code-line">            &lt;/button&gt;</span>
+<span class="code-line">            &lt;a href="{% url 'lista_notas' %}"</span>
+<span class="code-line">               class="btn btn-link"&gt;Cancelar&lt;/a&gt;</span>
+<span class="code-line">        &lt;/form&gt;</span>
+<span class="code-line">    &lt;/div&gt;</span>
+<span class="code-line">&lt;/div&gt;</span>
+<span class="code-line">{% endblock %}</span></pre>
+                </div>
+                <div class="success-box" style="margin-top: 15px;">
+                    <p><strong>Verificación:</strong> crear nota → aparece alert verde. Título vacío → alert rojo. Eliminar nota → aparece alert verde. Recargar página → alert desaparece. El bloque de messages en <code>base.html</code> lo maneja todo automáticamente.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Sol. Ej. 2 — 2/2</div>
+    </div>
+</div>
+
+
+<!-- SLIDE 23: QUÉ ES UN ARCHIVO ESTÁTICO -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 3 — Staticfiles</div>
+        <h1>¿Qué es un archivo estático y por qué necesita su propia app?</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Contenido dinámico vs estático</strong> — Django genera HTML dinámicamente en cada petición. Pero los archivos CSS, JavaScript e imágenes son siempre los mismos, sin importar quién los pide ni cuándo.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Contenido dinámico — Django lo genera cada vez</span></span>
+<span class="code-line"><span class="code-comment"># GET /notas/ → Python ejecuta la vista →</span></span>
+<span class="code-line"><span class="code-comment">#              → consulta BD → render template</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Contenido estático — es siempre el mismo archivo</span></span>
+<span class="code-line"><span class="code-comment"># GET /static/notas/style.css → devuelve el archivo</span></span>
+<span class="code-line"><span class="code-comment">#                              → sin ejecutar Python</span></span></pre>
+                </div>
+                <div class="warning-box" style="margin-top: 15px;">
+                    <p>Si usas una ruta hardcodeada como <code>&lt;link href="/static/style.css"&gt;</code> y cambias <code>STATIC_URL</code> en <code>settings.py</code>, todos tus templates se rompen — habría que editarlos uno por uno.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Lo que resuelve <code>django.contrib.staticfiles</code></h4>
+                    <div class="note-box">
+                        <p><strong>Desarrollo</strong> — Django sirve los archivos estáticos directamente desde la carpeta <code>static/</code> de cada app, sin configuración extra.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Template tag <code>{% static %}</code></strong> — genera la URL correcta del archivo sin importar cómo esté configurado <code>STATIC_URL</code>. Si cambia la URL base, todos los templates se actualizan solos.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Producción</strong> — recopila todos los archivos estáticos de todas las apps en una sola carpeta (<code>STATIC_ROOT</code>) para que Nginx o Apache los sirvan eficientemente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">23</div>
+    </div>
+</div>
+
+<!-- SLIDE 24: CONFIGURACIÓN DE STATICFILES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 3 — Staticfiles</div>
+        <h1>Configuración de staticfiles y estructura de carpetas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Las 3 variables clave en <code>settings.py</code></strong> — cada una tiene un rol distinto:</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># URL base desde donde se sirven los estáticos</span></span>
+<span class="code-line">STATIC_URL = <span class="code-value">'/static/'</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Carpetas extra fuera de las apps (opcional)</span></span>
+<span class="code-line">STATICFILES_DIRS = [</span>
+<span class="code-line">    BASE_DIR / <span class="code-value">'static'</span></span>
+<span class="code-line">]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Destino de collectstatic — solo en producción</span></span>
+<span class="code-line">STATIC_ROOT = BASE_DIR / <span class="code-value">'staticfiles'</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Estructura de carpetas recomendada</h4>
+                    <div class="code-block">
+                        <pre><span class="code-line">notas/</span>
+<span class="code-line">├── static/</span>
+<span class="code-line">│   └── notas/          <span class="code-comment"># ← subcarpeta con nombre de la app</span></span>
+<span class="code-line">│       ├── style.css</span>
+<span class="code-line">│       ├── app.js</span>
+<span class="code-line">│       └── logo.png</span>
+<span class="code-line">├── templates/</span>
+<span class="code-line">└── ...</span></pre>
+                    </div>
+                    <div class="note-box" style="margin-top: 15px;">
+                        <p><strong>¿Por qué la carpeta anidada <code>notas/static/notas/</code>?</strong> Django busca estáticos recorriendo la carpeta <code>static/</code> de todas las apps. Si dos apps tienen un archivo llamado <code>style.css</code>, Django usaría el primero que encuentre — sin saber cuál es. La subcarpeta con el nombre de la app evita esa colisión.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">24</div>
+    </div>
+</div>
+
+<!-- SLIDE 25: STATIC TAG EN TEMPLATES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 3 — Staticfiles</div>
+        <h1><code>{% static %}</code> — la forma correcta de referenciar archivos</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Paso obligatorio — cargar el tag</strong> al inicio del template (o en <code>base.html</code> para que esté disponible en todos):</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line">{% load static %}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">&lt;!-- CSS --&gt;</span></span>
+<span class="code-line">&lt;link rel="stylesheet"</span>
+<span class="code-line">      href="{% static 'notas/style.css' %}"&gt;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">&lt;!-- JavaScript --&gt;</span></span>
+<span class="code-line">&lt;script src="{% static 'notas/app.js' %}"&gt;&lt;/script&gt;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">&lt;!-- Imagen --&gt;</span></span>
+<span class="code-line">&lt;img src="{% static 'notas/logo.png' %}" alt="Logo"&gt;</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Qué genera Django en el HTML final</h4>
+                    <div class="code-block">
+                        <pre><span class="code-line"><span class="code-comment">&lt;!-- Con STATIC_URL = '/static/' --&gt;</span></span>
+<span class="code-line">&lt;link rel="stylesheet"</span>
+<span class="code-line">      href="/static/notas/style.css"&gt;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment">&lt;!-- Si cambian STATIC_URL = '/assets/' --&gt;</span></span>
+<span class="code-line"><span class="code-comment">&lt;!-- Django genera automáticamente: --&gt;</span></span>
+<span class="code-line">&lt;link rel="stylesheet"</span>
+<span class="code-line">      href="/assets/notas/style.css"&gt;</span></pre>
+                    </div>
+                    <div class="success-box" style="margin-top: 15px;">
+                        <p><strong>El tag <code>{% static %}</code> siempre construye la URL correcta</strong> basándose en el valor actual de <code>STATIC_URL</code> — si lo cambias en <code>settings.py</code>, todos los templates que usan <code>{% static %}</code> se actualizan automáticamente sin tocar el HTML.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">25</div>
+    </div>
+</div>
+
+<!-- SLIDE 26: COLLECTSTATIC Y PRODUCCIÓN -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 3 — Staticfiles</div>
+        <h1><code>collectstatic</code> — preparar archivos para producción</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>¿Qué hace <code>collectstatic</code>?</strong> Recorre todas las apps instaladas, encuentra sus carpetas <code>static/</code>, y copia todos los archivos a <code>STATIC_ROOT</code> — un único directorio centralizado.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line">python manage.py collectstatic</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Resultado:</span></span>
+<span class="code-line"><span class="code-comment"># staticfiles/           ← STATIC_ROOT</span></span>
+<span class="code-line"><span class="code-comment"># ├── admin/             ← del contrib.admin</span></span>
+<span class="code-line"><span class="code-comment"># │   ├── css/</span></span>
+<span class="code-line"><span class="code-comment"># │   └── js/</span></span>
+<span class="code-line"><span class="code-comment"># └── notas/             ← de la app notas</span></span>
+<span class="code-line"><span class="code-comment">#     └── style.css</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>¿Por qué Django no sirve estáticos en producción?</h4>
+                    <div class="warning-box">
+                        <p><strong>En desarrollo</strong> (<code>DEBUG = True</code>), Django sirve estáticos directamente — conveniente para trabajar, pero ineficiente para producción porque Python tiene que procesar cada petición de un archivo CSS o imagen.</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p><strong>En producción</strong> (<code>DEBUG = False</code>), Nginx o Apache sirven directamente desde <code>STATIC_ROOT</code> sin pasar por Python — son orders de magnitud más rápidos para servir archivos estáticos.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Flujo de despliegue:</strong> <code>collectstatic</code> → archivos en <code>STATIC_ROOT</code> → Nginx configurado para servir desde ahí. Django solo maneja las peticiones dinámicas (vistas).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">26</div>
+    </div>
+</div>
+
+<!-- SLIDE 27: QUIZ BLOQUE 3 - Q1 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 3</div>
+        <h1>Evaluación: Staticfiles (1/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        En tu <code>base.html</code> tienes <code>&lt;link href="/static/notas/style.css"&gt;</code> hardcodeado. Luego cambias <code>STATIC_URL = '/assets/'</code> en <code>settings.py</code>. ¿Qué pasa?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Django detecta el cambio y actualiza la ruta automáticamente</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django no modifica el HTML que escribiste a mano, solo el que genera con {% static %}</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b3-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> El CSS deja de cargarse — el navegador busca <code>/static/notas/style.css</code> pero ahora el servidor solo responde en <code>/assets/</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> No pasa nada — Django responde a ambas URLs, la vieja y la nueva</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django solo sirve estáticos bajo la URL configurada en STATIC_URL</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Django lanza un error al iniciar el servidor por la inconsistencia</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django no valida ni detecta rutas hardcodeadas en templates, el error solo aparece en el navegador</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b3-q1" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) Una ruta hardcodeada no se actualiza sola — por eso existe <code>{% static %}</code>.</strong> Cuando el navegador pide <code>/static/notas/style.css</code>, Django ya no responde en esa URL porque <code>STATIC_URL</code> cambió a <code>/assets/</code>. El CSS simplemente no carga. Con <code>{% static 'notas/style.css' %}</code>, Django generaría automáticamente <code>/assets/notas/style.css</code> — el template nunca necesitaría modificarse.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">27</div>
+    </div>
+</div>
+
+<!-- SLIDE 28: QUIZ BLOQUE 3 - Q2 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 3</div>
+        <h1>Evaluación: Staticfiles (2/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Tienes una app <code>notas</code> y una app <code>usuarios</code>, ambas con un archivo <code>style.css</code> dentro de su carpeta <code>static/</code>. ¿Cuál es la forma correcta de organizar los archivos para evitar conflictos?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Renombrar uno de los archivos para que no se llamen igual</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — esto no escala y obliga a cambiar nombres cada vez que hay colisión</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b3-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Guardarlos en subcarpetas con el nombre de cada app: <code>notas/static/notas/style.css</code> y <code>usuarios/static/usuarios/style.css</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Django detecta automáticamente los conflictos y carga el correcto según el contexto de la vista</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django no detecta conflictos, simplemente usa el primero que encuentra al recorrer las apps</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Solo puede existir un archivo <code>style.css</code> en todo el proyecto</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — pueden existir múltiples, el problema es que sin subcarpetas colisionan</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b3-q2" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) La convención de subcarpeta con el nombre de la app es la solución estándar de Django.</strong> Cuando Django recorre las apps buscando estáticos, todos los archivos quedan a nivel plano en <code>STATIC_ROOT</code> — sin subcarpetas, dos archivos llamados <code>style.css</code> se pisal uno al otro. Con la estructura <code>app/static/app/archivo</code>, el resultado final es <code>staticfiles/notas/style.css</code> y <code>staticfiles/usuarios/style.css</code> — sin colisión.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">28</div>
+    </div>
+</div>
+
+<!-- SLIDE 29: QUIZ BLOQUE 3 - Q3 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 3</div>
+        <h1>Evaluación: Staticfiles (3/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Corres <code>python manage.py collectstatic</code> en producción. ¿Qué hace exactamente con los archivos de <code>django.contrib.admin</code>?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Los ignora — solo copia los archivos de las apps propias del proyecto</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — collectstatic incluye los estáticos de todas las apps en INSTALLED_APPS, incluyendo las de Django</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b3-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Los copia también a <code>STATIC_ROOT</code> — el admin tiene su propio CSS y JS que necesitan estar disponibles en producción</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Django sirve los estáticos del admin directamente, sin necesitar collectstatic</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — en producción (DEBUG=False) Django no sirve estáticos, incluidos los del admin</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Los elimina para que el admin no sea accesible en producción por seguridad</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — collectstatic copia archivos, nunca los elimina</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b3-q3" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) <code>collectstatic</code> incluye los estáticos de todas las apps en <code>INSTALLED_APPS</code> — incluido <code>django.contrib.admin</code>.</strong> Si revisas <code>staticfiles/</code> después de correrlo, encontrarás una carpeta <code>admin/</code> con el CSS, JS e imágenes propios de la interfaz de administración. Es por eso que en producción el admin se ve bien visualmente — sus estáticos fueron copiados por <code>collectstatic</code> y Nginx los sirve igual que los tuyos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">29</div>
+    </div>
+</div>
+
+<!-- SLIDE 30: QUIZ BLOQUE 3 - Q4 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 3</div>
+        <h1>Evaluación: Staticfiles (4/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        ¿Por qué en producción Nginx sirve los archivos estáticos en vez de Django?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Porque Django no puede servir CSS ni JavaScript, solo HTML</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django sí puede servir estáticos (lo hace en desarrollo), simplemente no es eficiente hacerlo en producción</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Porque Nginx comprime automáticamente los archivos y Django no puede</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — la compresión es una ventaja de Nginx pero no es la razón principal</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-p2-b3-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Porque para servir un archivo estático, Django necesita iniciar el intérprete Python y procesar la petición — Nginx lo hace directamente desde disco, órdenes de magnitud más rápido</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-p2-b3-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Es obligatorio por ley en producción — Django lanza un error si intenta servir estáticos con DEBUG=False</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — no es un error bloqueante, solo una advertencia de rendimiento</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-p2-b3-q4" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>C) Es una cuestión de rendimiento fundamental.</strong> Para servir <code>style.css</code>, Django necesita: iniciar el proceso Python, cargar settings, middlewares, resolver la URL, y finalmente devolver el archivo. Nginx lee directamente del sistema de archivos sin pasar por ningún proceso Python — es consistentemente 10-100x más rápido para archivos estáticos. En un sitio con cientos de usuarios simultáneos, hacer pasar cada CSS e imagen por Python ahogaría el servidor.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">30</div>
+    </div>
+</div>
+
+<!-- SLIDE 31: EJERCICIO 3 INSTRUCCIONES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Ej. 3</div>
+        <h1>Ejercicio 3 — Agregar CSS propio al proyecto Notas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Contexto</h3>
+                    <p style="color: white;">El proyecto usa Bootstrap desde CDN pero no tiene CSS propio. Vas a crear un archivo <code>style.css</code> con estilos personalizados y referenciarlo correctamente con <code>{% static %}</code> en el <code>base.html</code> que ya existe.</p>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>Paso 1 — Crear la carpeta de estáticos</strong></p>
+                    <p>Crea la carpeta respetando la convención de Django:</p>
+                    <p><code>notas/static/notas/</code></p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Paso 2 — Crear el archivo CSS</strong></p>
+                    <p>Crea <code>notas/static/notas/style.css</code> con al menos 3 reglas: color de fondo para el body, estilo para las cards, y un estilo especial para las notas con la clase <code>border-warning</code> (las favoritas).</p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Paso 3 — Referenciar en base.html</strong></p>
+                    <p>Agrega <code>{% load static %}</code> al inicio de <code>base.html</code> y el link al CSS con <code>{% static 'notas/style.css' %}</code> en el <code>&lt;head&gt;</code>, después del link de Bootstrap.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="note-box">
+                        <p><strong>Paso 4 — Verificar en el navegador</strong></p>
+                        <p>Abre DevTools (F12) → pestaña Network → filtra por CSS → confirma que <code>style.css</code> carga con status 200 y la URL es <code>/static/notas/style.css</code>.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Paso 5 — Probar el cambio de STATIC_URL</strong></p>
+                        <p>En <code>config/settings.py</code>, cambia momentáneamente a <code>STATIC_URL = '/assets/'</code>. Revisa el código fuente de la página (Ctrl+U) y confirma que el link ahora apunta a <code>/assets/notas/style.css</code> — sin haber tocado el template.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p>Si el CSS no se carga, verifica que <code>django.contrib.staticfiles</code> esté en <code>INSTALLED_APPS</code> de <code>config/settings.py</code> y que <code>DEBUG = True</code>. Django solo sirve estáticos automáticamente en modo desarrollo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Ej. 3</div>
+    </div>
+</div>
+
+<!-- SLIDE 32: EJERCICIO 3 SOLUCIÓN -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Solución Ej. 3</div>
+        <h1>Solución — CSS propio con <code>{% static %}</code></h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <h3>Terminal</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">mkdir -p notas/static/notas</span></pre>
+                </div>
+                <h3 style="margin-top: 15px;">notas/static/notas/style.css</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">body {</span>
+<span class="code-line">    background-color: #f8f9fa;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line">.card {</span>
+<span class="code-line">    border-left: 4px solid #6c757d;</span>
+<span class="code-line">    transition: transform 0.2s;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line">.card:hover {</span>
+<span class="code-line">    transform: translateY(-3px);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line">.border-warning {</span>
+<span class="code-line">    border-left-color: #f78a42 !important;</span>
+<span class="code-line">    background-color: #fff8f0;</span>
+<span class="code-line">}</span></pre>
+                </div>
+            </div>
+            <div>
+                <h3>templates/base.html — con {% static %}</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">{% load static %}</span>
+<span class="code-line">&lt;!DOCTYPE html&gt;</span>
+<span class="code-line">&lt;html lang="es"&gt;</span>
+<span class="code-line">&lt;head&gt;</span>
+<span class="code-line">    &lt;meta charset="UTF-8"&gt;</span>
+<span class="code-line">    &lt;title&gt;{% block title %}Notas{% endblock %}&lt;/title&gt;</span>
+<span class="code-line">    &lt;link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"</span>
+<span class="code-line">          rel="stylesheet"&gt;</span>
+<span class="code-line">    &lt;link href="{% static 'notas/style.css' %}"</span>
+<span class="code-line">          rel="stylesheet"&gt;</span>
+<span class="code-line">&lt;/head&gt;</span></pre>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>HTML generado con <code>STATIC_URL = '/static/'</code>:</strong></p>
+                </div>
+                <div class="code-block" style="margin-top: 5px;">
+                    <pre><span class="code-line">&lt;link href="/static/notas/style.css" rel="stylesheet"&gt;</span></pre>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>HTML generado con <code>STATIC_URL = '/assets/'</code>:</strong></p>
+                </div>
+                <div class="code-block" style="margin-top: 5px;">
+                    <pre><span class="code-line">&lt;link href="/assets/notas/style.css" rel="stylesheet"&gt;</span></pre>
+                </div>
+                <div class="success-box" style="margin-top: 10px;">
+                    <p>El template nunca cambia — solo <code>settings.py</code>. Las notas favoritas (<code>border-warning</code>) deberían verse con borde naranja y fondo crema, diferenciándose visualmente de las demás.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Sol. Ej. 3</div>
+    </div>
+</div>
+
+<!-- SLIDE 33: CIERRE -->
+<div class="slide">
+    <div class="cover-slide">
+        <div class="logo-container" style="margin-bottom: 10px;">
+            <img src="/sustantiva.png" alt="Bootcamp Academy" style="max-width: 220px;">
+        </div>
+        <h1 style="font-size: 38px; margin-bottom: 8px;">Módulo Apps Preinstaladas Completado</h1>
+        <h2 style="color: #f78a42; font-size: 20px; margin-bottom: 15px;">Sessions · Messages · Staticfiles</h2>
+        <div class="highlight-box" style="max-width: 850px; margin: 0 auto 15px; padding: 20px;">
+            <p style="color: white; font-size: 16px; margin-bottom: 10px; text-align: center;"><strong>Las 6 apps preinstaladas de Django — ahora entendidas de verdad:</strong></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; text-align: left;">
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>admin</code> — interfaz de gestión y ModelAdmin avanzado</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>sessions</code> — persistencia entre peticiones HTTP</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>auth</code> — usuarios, permisos y grupos</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>messages</code> — feedback temporal one-time</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>contenttypes</code> — catálogo de modelos y relaciones genéricas</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>staticfiles</code> — CSS/JS/imágenes con <code>{% static %}</code></p>
+            </div>
+        </div>
+        <div class="highlight-box" style="max-width: 850px; margin: 0 auto; padding: 15px; background: linear-gradient(135deg, #f78a42, #e65c00);">
+            <p style="color: white; font-size: 15px; margin: 0;"><strong>Estas 6 apps no son extras opcionales — son la base sobre la que funciona todo proyecto Django, incluido el proyecto biblioteca que han estado construyendo.</strong></p>
+        </div>
+    </div>
+</div>
+
+        </div>
+
+        <div class="navigation">
+            <button id="prevBtn" onclick="changeSlide(-1)">←
+                Anterior</button>
+            <button id="nextBtn" onclick="changeSlide(1)">Siguiente
+                →</button>
+        </div>
+
+        <script src="./AppsDjangoPreinst.js"></script>
+    </body>
+</html>

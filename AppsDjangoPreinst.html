@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Aplicaciones Django Preinstaladas Día 1</title>
+        <link rel="stylesheet" href="./AppsDjangoPreinst.css">
+    </head>
+    <body>
+        <div class="progress-bar" id="progressBar"></div>
+
+        <div class="presentation">
+
+            <!-- SLIDE 1: PORTADA -->
+<div class="slide">
+    <div class="cover-slide">
+        <div class="logo-container">
+            <img src="/sustantiva.png" alt="Bootcamp Academy">
+        </div>
+        <h1>Apps Preinstaladas de Django</h1>
+        <h2 style="color: #f78a42;">Clase 1 — Admin, Auth y Contenttypes</h2>
+        <div class="highlight-box" style="max-width: 700px; margin: 40px auto; padding: 25px;">
+            <p style="color: white; font-size: 20px; margin: 0;">
+                Entendiendo lo que ya usabas — admin, permisos, y el sistema detrás de todo
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- SLIDE 2: AGENDA -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Clase 1</div>
+        <h1>¿Qué veremos hoy?</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Bloque 1 — Admin y Auth</h3>
+                    <p style="color: white;"><code>django.contrib.admin</code> y <code>django.contrib.auth</code> — las dos apps que ya estaban usando sin saberlo del todo, ahora explicadas a fondo.</p>
+                </div>
+                <div class="highlight-box" style="margin-top: 15px;">
+                    <h3 style="color: white; margin-top: 0;">Ejercicio 1</h3>
+                    <p style="color: white;">Personalizar el admin de un modelo propio con configuración avanzada.</p>
+                </div>
+            </div>
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Bloque 2 — Contenttypes</h3>
+                    <p style="color: white;"><code>django.contrib.contenttypes</code> — el mecanismo interno que hace posible que los permisos sepan a qué modelo aplican.</p>
+                </div>
+                <div class="highlight-box" style="margin-top: 15px;">
+                    <h3 style="color: white; margin-top: 0;">Ejercicio 2</h3>
+                    <p style="color: white;">Explorar permisos y ContentType directamente desde el shell.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">2</div>
+    </div>
+</div>
+
+<!-- SLIDE 3: QUÉ SON LAS APPS PREINSTALADAS -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Admin y Auth</div>
+        <h1>¿Qué son las apps preinstaladas? — <code>INSTALLED_APPS</code> desde el día 1</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Cada vez que crearon un proyecto con <code>django-admin startproject</code></strong>, Django ya venía con 6 apps registradas en <code>settings.py</code> — sin que ustedes las agregaran a mano.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line">INSTALLED_APPS = [</span>
+<span class="code-line">    <span class="code-value">'django.contrib.admin'</span>,</span>
+<span class="code-line">    <span class="code-value">'django.contrib.auth'</span>,</span>
+<span class="code-line">    <span class="code-value">'django.contrib.contenttypes'</span>,</span>
+<span class="code-line">    <span class="code-value">'django.contrib.sessions'</span>,</span>
+<span class="code-line">    <span class="code-value">'django.contrib.messages'</span>,</span>
+<span class="code-line">    <span class="code-value">'django.contrib.staticfiles'</span>,</span>
+<span class="code-line">    <span class="code-comment"># sus apps van después de estas</span></span>
+<span class="code-line">    <span class="code-value">'biblioteca'</span>,</span>
+<span class="code-line">    <span class="code-value">'reclamos'</span>,</span>
+<span class="code-line">]</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>¿Por qué Django las incluye por defecto?</h4>
+                    <div class="note-box">
+                        <p>Son funcionalidades tan comunes en cualquier aplicación web — gestión de usuarios, panel de administración, archivos estáticos — que Django las resuelve de fábrica, en vez de obligar a cada desarrollador a reinventarlas.</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p><strong>Lo que ya usaron sin saberlo:</strong> cada vez que entraron a <code>/admin/</code>, cada <code>@login_required</code>, cada <code>CustomUser</code>, cada permiso como <code>reclamos.change_reclamo</code> — todo viene de estas 6 apps.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>Hoy y la próxima clase van a entender qué hace cada una por dentro, no solo cómo usarlas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">3</div>
+    </div>
+</div>
+
+<!-- SLIDE 4: DJANGO.CONTRIB.ADMIN -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Admin y Auth</div>
+        <h1><code>django.contrib.admin</code> — la interfaz de gestión que ya usan</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>El admin es una interfaz web autogenerada</strong> — Django lee los modelos registrados y construye automáticamente formularios para crear, ver, editar y eliminar registros, sin que se escriba ni una vista.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># urls.py raíz — ya estaba desde el inicio</span></span>
+<span class="code-line"><span class="code-tag">from</span> django.contrib <span class="code-tag">import</span> admin</span>
+<span class="code-line"></span>
+<span class="code-line">urlpatterns = [</span>
+<span class="code-line">    path(<span class="code-value">'admin/'</span>, admin.site.urls),</span>
+<span class="code-line">    ...</span>
+<span class="code-line">]</span></pre>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p>Para que un modelo aparezca ahí, debe registrarse explícitamente en <code>admin.py</code> de cada app — eso ya lo hicieron con <code>Reclamo</code>.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Lo que permite hacer</h4>
+                    <div class="note-box">
+                        <p>✅ Ver y editar modelos desde el navegador, sin escribir formularios</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>✅ Asignar usuarios, permisos y grupos — exactamente lo que usaron para configurar al "Bibliotecario"</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>✅ Filtrar, buscar y gestionar objetos de forma rápida con <code>list_filter</code>, <code>search_fields</code></p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Es una de las herramientas más potentes de Django para tareas administrativas — ahorra semanas de desarrollo de un panel de gestión hecho a mano.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">4</div>
+    </div>
+</div>
+
+<!-- SLIDE 5: MODELADMIN EN PROFUNDIDAD -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Admin y Auth</div>
+        <h1><code>ModelAdmin</code> en profundidad — lo que ya escribieron</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Registrar un modelo sin personalizar</strong> ya muestra algo funcional, pero <code>ModelAdmin</code> permite controlar exactamente cómo se ve y comporta esa pantalla.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># reclamos/admin.py — el que ya tienen</span></span>
+<span class="code-line"><span class="code-tag">from</span> django.contrib <span class="code-tag">import</span> admin</span>
+<span class="code-line"><span class="code-tag">from</span> .models <span class="code-tag">import</span> Reclamo</span>
+<span class="code-line"></span>
+<span class="code-line">@admin.register(Reclamo)</span>
+<span class="code-line"><span class="code-tag">class</span> <span class="code-attr">ReclamoAdmin</span>(admin.ModelAdmin):</span>
+<span class="code-line">    list_display = (<span class="code-value">'titulo'</span>, <span class="code-value">'usuario'</span>,</span>
+<span class="code-line">                     <span class="code-value">'tipo'</span>, <span class="code-value">'estado'</span>,</span>
+<span class="code-line">                     <span class="code-value">'fecha_creacion'</span>)</span>
+<span class="code-line">    list_filter = (<span class="code-value">'tipo'</span>, <span class="code-value">'estado'</span>)</span>
+<span class="code-line">    search_fields = (<span class="code-value">'titulo'</span>, <span class="code-value">'descripcion'</span>,</span>
+<span class="code-line">                      <span class="code-value">'usuario__username'</span>)</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Atributos clave de <code>ModelAdmin</code></h4>
+                    <div class="note-box">
+                        <p><strong><code>list_display</code></strong> — qué columnas se muestran en la tabla de listado, en vez del genérico "Reclamo object (1)".</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong><code>list_filter</code></strong> — agrega un panel lateral para filtrar por esos campos, ideal para campos con <code>choices</code> como <code>estado</code>.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong><code>search_fields</code></strong> — habilita una barra de búsqueda que consulta esos campos. <code>usuario__username</code> muestra que se puede buscar a través de relaciones.</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Hoy van a sumar más atributos a esto: <code>readonly_fields</code>, <code>ordering</code>, <code>fieldsets</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">5</div>
+    </div>
+</div>
+
+<!-- SLIDE 6: DJANGO.CONTRIB.AUTH -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Admin y Auth</div>
+        <h1><code>django.contrib.auth</code> — el modelo User y sus piezas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Sistema completo de autenticación y autorización</strong> — todo lo relacionado a "¿quién eres?" y "¿qué puedes hacer?" en la aplicación.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.auth.models <span class="code-tag">import</span> User</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># En el proyecto biblioteca, CustomUser</span></span>
+<span class="code-line"><span class="code-comment"># extiende este User base de auth</span></span>
+<span class="code-line"><span class="code-tag">class</span> <span class="code-attr">CustomUser</span>(AbstractUser):</span>
+<span class="code-line">    <span class="code-comment"># campos extra del proyecto</span></span>
+<span class="code-line">    ...</span></pre>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p>Por eso en el modelo <code>Reclamo</code> se usa <code>settings.AUTH_USER_MODEL</code> en vez de importar <code>User</code> directamente — apunta al modelo de usuario que el proyecto realmente está usando.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Lo que provee esta app</h4>
+                    <div class="note-box">
+                        <p>✅ Modelo de usuario (<code>User</code>, o <code>CustomUser</code> si se extiende)</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>✅ Gestión de contraseñas seguras — hashing automático, nunca texto plano</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>✅ Autenticación de sesiones — login/logout</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>✅ Permisos y grupos — la base de <code>reclamos.change_reclamo</code> y "Bibliotecarios"</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>✅ Decoradores como <code>@login_required</code></p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Es la base del control de acceso en Django — todo lo que han hecho con permisos en reclamos nace de aquí.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">6</div>
+    </div>
+</div>
+
+<!-- SLIDE 7: PERMISOS Y GRUPOS -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Admin y Auth</div>
+        <h1>Permisos y grupos — de dónde viene <code>reclamos.change_reclamo</code></h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Cuando corren <code>migrate</code> por primera vez</strong> con una app nueva, <code>django.contrib.auth</code> genera automáticamente 4 permisos por cada modelo registrado.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Generados automáticamente para Reclamo:</span></span>
+<span class="code-line">reclamos.add_reclamo</span>
+<span class="code-line">reclamos.view_reclamo</span>
+<span class="code-line">reclamos.change_reclamo   <span class="code-comment"># ← el que usan en panel</span></span>
+<span class="code-line">reclamos.delete_reclamo</span></pre>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p>El formato es <code>app_label.accion_modelo</code> — por eso es <code>reclamos.change_reclamo</code> y no solo <code>change_reclamo</code>: Django necesita saber a qué app y modelo pertenece cada permiso.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>El modelo <code>Group</code></h4>
+                    <div class="note-box">
+                        <p><strong>Un grupo es simplemente una colección de permisos con nombre</strong> — el grupo "Bibliotecarios" que crearon no es más que un registro en la tabla <code>auth_group</code> con el permiso <code>change_reclamo</code> asociado.</p>
+                    </div>
+                    <div class="code-block" style="margin-top: 10px;">
+                        <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.auth.models <span class="code-tag">import</span> Group, Permission</span>
+<span class="code-line"></span>
+<span class="code-line">grupo = Group.objects.get(name=<span class="code-value">'Bibliotecarios'</span>)</span>
+<span class="code-line">grupo.permissions.all()  <span class="code-comment"># sus permisos</span></span></pre>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Cuando un usuario pertenece a un grupo, hereda automáticamente todos los permisos de ese grupo — por eso agregar al grupo fue suficiente en vez de asignar el permiso uno por uno.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">7</div>
+    </div>
+</div>
+
+<!-- SLIDE 8: DECORADORES REPASO CONECTADO -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 1 — Admin y Auth</div>
+        <h1><code>@login_required</code> y <code>@permission_required</code> — repaso conectado al origen</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Ambos decoradores viven en <code>django.contrib.auth.decorators</code></strong> — son parte de esta misma app, no utilidades genéricas de Django.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.auth.decorators <span class="code-tag">import</span> (</span>
+<span class="code-line">    login_required,</span>
+<span class="code-line">    permission_required</span>
+<span class="code-line">)</span>
+<span class="code-line"></span>
+<span class="code-line">@login_required</span>
+<span class="code-line">@permission_required(</span>
+<span class="code-line">    <span class="code-value">'reclamos.change_reclamo'</span>,</span>
+<span class="code-line">    raise_exception=<span class="code-value">True</span></span>
+<span class="code-line">)</span>
+<span class="code-line"><span class="code-tag">def</span> <span class="code-attr">panel_reclamos</span>(request):</span>
+<span class="code-line">    ...</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Lo que internamente verifican</h4>
+                    <div class="note-box">
+                        <p><strong><code>@login_required</code></strong> verifica <code>request.user.is_authenticated</code> — un atributo que existe gracias a que <code>AuthenticationMiddleware</code> (de esta misma app) agrega el usuario a cada request.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong><code>@permission_required</code></strong> verifica <code>request.user.has_perm('reclamos.change_reclamo')</code> — un método que existe en el modelo <code>User</code>/<code>CustomUser</code> porque hereda de <code>auth</code>.</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Todo lo que ya programaron en las 3 clases de reclamos descansa directamente sobre esta app — hoy quedó formalizado el "por qué funciona" detrás del "cómo se usa".</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">8</div>
+    </div>
+</div>
+
+<!-- SLIDE 9: QUIZ BLOQUE 1 - Q1 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Admin y Auth (1/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Necesitas que un usuario pueda iniciar sesión, tener permisos diferenciados, y que sus contraseñas se guarden de forma segura (hasheadas). ¿Qué app preinstalada resuelve esto?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> <code>django.contrib.admin</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — admin es la interfaz de gestión visual, no el sistema de autenticación en sí</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> <code>django.contrib.auth</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> <code>django.contrib.sessions</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — sessions almacena datos entre peticiones, pero no maneja contraseñas ni permisos por sí solo</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> <code>django.contrib.contenttypes</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — contenttypes maneja relaciones genéricas entre modelos, no autenticación</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b1-q1" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) <code>django.contrib.auth</code> es el sistema completo de autenticación y autorización de Django.</strong> Incluye el modelo de usuario, hashing automático de contraseñas, permisos, grupos, y los decoradores de protección de vistas. Es la app responsable de todo lo relacionado a "quién eres" y "qué puedes hacer" dentro de la aplicación.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">9</div>
+    </div>
+</div>
+
+<!-- SLIDE 10: QUIZ BLOQUE 1 - Q2 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Admin y Auth (2/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Quieres que en el listado del admin de <code>Reclamo</code> aparezca una barra de búsqueda que consulte el título, la descripción, y el nombre de usuario del autor. ¿Qué atributo de <code>ModelAdmin</code> usas?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> <code>list_display</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — list_display controla qué columnas se muestran en la tabla, no la búsqueda</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> <code>list_filter</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — list_filter agrega un panel lateral de filtros, no una barra de búsqueda de texto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> <code>search_fields</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> <code>ordering</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — ordering define el orden por defecto del listado, no habilita búsqueda</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b1-q2" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>C) <code>search_fields</code> es el atributo que habilita la barra de búsqueda en el admin.</strong> Se le pasa una tupla con los nombres de los campos donde buscar — incluyendo relaciones con doble guión bajo, como <code>usuario__username</code>, igual que en un <code>.filter()</code> del ORM normal.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">10</div>
+    </div>
+</div>
+
+<!-- SLIDE 11: QUIZ BLOQUE 1 - Q3 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Admin y Auth (3/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Acabas de crear una app nueva con un modelo llamado <code>Sancion</code> y corriste <code>migrate</code> por primera vez. ¿Qué permisos se generaron automáticamente?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Ninguno — los permisos deben crearse manualmente siempre</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django genera 4 permisos automáticamente por cada modelo al migrar</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Solo <code>add_sancion</code> y <code>delete_sancion</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — son 4 permisos generados, no solo 2</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> <code>sanciones.add_sancion</code>, <code>view_sancion</code>, <code>change_sancion</code>, <code>delete_sancion</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Un único permiso genérico llamado <code>manage_sancion</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — Django no usa un permiso genérico, genera 4 permisos específicos por acción</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b1-q3" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>C) Django genera automáticamente 4 permisos por cada modelo registrado al correr <code>migrate</code>.</strong> Siguen el formato <code>app_label.accion_modelo</code>: <code>add_</code>, <code>view_</code>, <code>change_</code>, <code>delete_</code>. Esto ocurre sin escribir código adicional — es parte de cómo <code>django.contrib.auth</code> se integra con cada modelo del proyecto.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">11</div>
+    </div>
+</div>
+
+<!-- SLIDE 12: QUIZ BLOQUE 1 - Q4 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 1</div>
+        <h1>Evaluación: Admin y Auth (4/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        ¿Cuál es la diferencia principal entre <code>django.contrib.admin</code> y <code>django.contrib.auth</code>?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Son la misma app con dos nombres distintos</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — son apps completamente distintas con responsabilidades diferentes</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> admin provee la interfaz visual de gestión; auth provee el sistema de usuarios, permisos y autenticación que admin utiliza por debajo</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> auth es solo para el modelo User; admin es solo para los demás modelos del proyecto</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — admin gestiona cualquier modelo registrado, incluido User, no hay esa separación</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b1-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> admin es para producción; auth es solo para desarrollo</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — ambas apps funcionan igual en desarrollo y producción, no hay esa distinción</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b1-q4" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) Admin es la capa visual; auth es la capa de datos y lógica que la sostiene.</strong> Cuando entran a <code>/admin/</code> e inician sesión, esa pantalla de login usa el sistema de autenticación de <code>auth</code>. Cuando el admin oculta o muestra ciertas acciones según el usuario, está consultando los permisos que también vienen de <code>auth</code>. Son complementarias: <code>admin</code> necesita de <code>auth</code> para funcionar, pero <code>auth</code> puede usarse sin <code>admin</code> (como hicieron en las vistas de <code>reclamos</code>).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">12</div>
+    </div>
+</div>
+
+<!-- SLIDE 13: EJERCICIO 1 INSTRUCCIONES (REEMPLAZO) -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Ej. 1</div>
+        <h1>Ejercicio 1 — Personalizar el admin del proyecto Notas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Contexto</h3>
+                    <p style="color: white;">El profe entrega una app nueva <code>notas</code> con el modelo <code>Nota</code> ya migrado y registrado en el admin de forma básica (<code>admin.site.register(Nota)</code>, sin personalizar). Tu trabajo es mejorar esa configuración con los atributos de <code>ModelAdmin</code> vistos hoy.</p>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>Paso 1 — Convertir a clase <code>ModelAdmin</code></strong></p>
+                    <p>Reemplaza el registro básico por una clase <code>NotaAdmin(admin.ModelAdmin)</code> usando el decorador <code>@admin.register(Nota)</code>.</p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Paso 2 — <code>list_display</code> con columna calculada</strong></p>
+                    <p>Muestra <code>titulo</code>, <code>usuario</code>, <code>categoria</code>, <code>favorita</code>, y un método personalizado <code>resumen</code> que muestre los primeros 50 caracteres de <code>contenido</code>.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="note-box">
+                        <p><strong>Paso 3 — <code>list_filter</code> y <code>search_fields</code></strong></p>
+                        <p>Permite filtrar por <code>categoria</code> y <code>favorita</code>. Permite buscar por <code>titulo</code>, <code>contenido</code> y <code>usuario__username</code>.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Paso 4 — <code>readonly_fields</code> y <code>ordering</code></strong></p>
+                        <p>Marca las dos fechas como solo lectura. Ordena por <code>favorita</code> (las favoritas primero) y luego por <code>fecha_creacion</code> descendente.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Paso 5 — Probar</strong></p>
+                        <p>Crea 5-6 notas de prueba desde el admin con distintas categorías. Confirma que el filtro, la búsqueda y el orden funcionan como se espera.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p>Para <code>favorita</code> primero en el orden, recuerda que <code>True</code> se ordena después de <code>False</code> por defecto — necesitarás el signo <code>-</code> delante del campo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Ej. 1</div>
+    </div>
+</div>
+
+<!-- SLIDE 14: EJERCICIO 1 SOLUCIÓN (REEMPLAZO) -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Solución Ej. 1</div>
+        <h1>Solución — admin de Nota con configuración avanzada</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <h3>notas/admin.py</h3>
+                <div class="code-block">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib <span class="code-tag">import</span> admin</span>
+<span class="code-line"><span class="code-tag">from</span> .models <span class="code-tag">import</span> Nota</span>
+<span class="code-line"></span>
+<span class="code-line">@admin.register(Nota)</span>
+<span class="code-line"><span class="code-tag">class</span> <span class="code-attr">NotaAdmin</span>(admin.ModelAdmin):</span>
+<span class="code-line">    list_display = (</span>
+<span class="code-line">        <span class="code-value">'titulo'</span>, <span class="code-value">'usuario'</span>, <span class="code-value">'categoria'</span>,</span>
+<span class="code-line">        <span class="code-value">'favorita'</span>, <span class="code-value">'resumen'</span></span>
+<span class="code-line">    )</span>
+<span class="code-line">    list_filter = (<span class="code-value">'categoria'</span>, <span class="code-value">'favorita'</span>)</span>
+<span class="code-line">    search_fields = (</span>
+<span class="code-line">        <span class="code-value">'titulo'</span>, <span class="code-value">'contenido'</span>,</span>
+<span class="code-line">        <span class="code-value">'usuario__username'</span></span>
+<span class="code-line">    )</span></pre>
+                </div>
+            </div>
+            <div>
+                <h3>Continuación</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">    readonly_fields = (</span>
+<span class="code-line">        <span class="code-value">'fecha_creacion'</span>, <span class="code-value">'fecha_actualizacion'</span></span>
+<span class="code-line">    )</span>
+<span class="code-line">    ordering = (<span class="code-value">'-favorita'</span>, <span class="code-value">'-fecha_creacion'</span>)</span>
+<span class="code-line"></span>
+<span class="code-line">    <span class="code-tag">def</span> <span class="code-attr">resumen</span>(self, obj):</span>
+<span class="code-line">        <span class="code-tag">return</span> obj.contenido[:<span class="code-value">50</span>] + <span class="code-value">'...'</span></span>
+<span class="code-line">    resumen.short_description = <span class="code-value">'Resumen'</span></span></pre>
+                </div>
+                <div class="success-box" style="margin-top: 15px;">
+                    <p><strong>Verificación esperada:</strong> el listado del admin muestra una columna "Resumen" con texto truncado, las notas favoritas aparecen primero, los filtros por categoría y favorita funcionan en el panel lateral, y la búsqueda encuentra notas tanto por contenido como por nombre de usuario.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Ej. 1</div>
+    </div>
+</div>
+<!-- SLIDE 15: QUÉ ES UNA RELACIÓN GENÉRICA -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1>¿Qué es una relación genérica? — el problema que resuelve</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="warning-box">
+                    <h3>El problema con un <code>ForeignKey</code> normal</h3>
+                    <p>Una FK apunta siempre a <strong>un modelo específico</strong>. Si quisieran un sistema de "Comentarios" que aplique tanto a <code>Libro</code> como a <code>Reclamo</code>, tendrían que crear dos modelos casi idénticos (<code>ComentarioLibro</code>, <code>ComentarioReclamo</code>), o agregar dos FKs opcionales al mismo modelo — ambas soluciones son repetitivas.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Repetitivo — un modelo por cada tipo</span></span>
+<span class="code-line"><span class="code-tag">class</span> <span class="code-attr">ComentarioLibro</span>(models.Model):</span>
+<span class="code-line">    libro = models.ForeignKey(Libro, ...)</span>
+<span class="code-line">    texto = models.TextField()</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">class</span> <span class="code-attr">ComentarioReclamo</span>(models.Model):</span>
+<span class="code-line">    reclamo = models.ForeignKey(Reclamo, ...)</span>
+<span class="code-line">    texto = models.TextField()</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>La solución de <code>contenttypes</code></h4>
+                    <div class="note-box">
+                        <p><strong>Una relación genérica</strong> permite que un modelo apunte a <strong>cualquier otro modelo registrado</strong> del proyecto, decidiendo en tiempo de ejecución a cuál apunta — un solo modelo <code>Comentario</code> sirve para <code>Libro</code>, <code>Reclamo</code>, o cualquier otro.</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Esto es exactamente lo que hace posible que el sistema de permisos de <code>auth</code> funcione con <strong>cualquier modelo</strong> del proyecto — <code>Permission</code> no tiene una FK fija a <code>Libro</code> o a <code>Reclamo</code>, sino una relación genérica vía <code>contenttypes</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">15</div>
+    </div>
+</div>
+
+<!-- SLIDE 16: CONTENTTYPE -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1><code>ContentType</code> — cómo Django sabe a qué modelo aplica cada permiso</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong><code>ContentType</code> es un modelo especial</strong> que guarda un registro por cada modelo instalado en el proyecto — es literalmente un catálogo de todos los modelos que existen.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.contenttypes.models <span class="code-tag">import</span> ContentType</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Obtener el ContentType del modelo Reclamo</span></span>
+<span class="code-line">ct = ContentType.objects.get(</span>
+<span class="code-line">    app_label=<span class="code-value">'reclamos'</span>,</span>
+<span class="code-line">    model=<span class="code-value">'reclamo'</span></span>
+<span class="code-line">)</span>
+<span class="code-line">print(ct)  <span class="code-comment"># reclamos | reclamo</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Lo que guarda cada <code>ContentType</code></h4>
+                    <div class="note-box">
+                        <p><strong><code>app_label</code></strong> — a qué app pertenece el modelo (<code>'reclamos'</code>)</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong><code>model</code></strong> — el nombre del modelo en minúscula (<code>'reclamo'</code>)</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Con estos dos datos, Django puede identificar de forma única <strong>cualquier modelo del proyecto</strong> — sin importar cuántas apps tenga. Es la pieza que hace posible que <code>Permission</code> y <code>GenericForeignKey</code> trabajen con modelos arbitrarios.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">16</div>
+    </div>
+</div>
+
+<!-- SLIDE 17: CERRANDO EL CÍRCULO -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1>Cerrando el círculo — por qué funciona <code>reclamos.change_reclamo</code></h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>El modelo <code>Permission</code> de <code>auth</code></strong> tiene un campo <code>content_type</code> que es una FK a <code>ContentType</code> — así es como cada permiso sabe a qué modelo pertenece.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.auth.models <span class="code-tag">import</span> Permission</span>
+<span class="code-line"></span>
+<span class="code-line">permiso = Permission.objects.get(</span>
+<span class="code-line">    codename=<span class="code-value">'change_reclamo'</span></span>
+<span class="code-line">)</span>
+<span class="code-line">print(permiso.content_type)</span>
+<span class="code-line"><span class="code-comment"># reclamos | reclamo</span></span>
+<span class="code-line">print(permiso.content_type.app_label)</span>
+<span class="code-line"><span class="code-comment"># 'reclamos'</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>El flujo completo, de principio a fin</h4>
+                    <div class="code-block">
+                        <pre><span class="code-line"><span class="code-comment">┌─────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 1. migrate registra el modelo Reclamo│</span></span>
+<span class="code-line"><span class="code-comment">└──────────────┬──────────────────────┘</span></span>
+<span class="code-line">               <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌─────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 2. Se crea un ContentType para él    │</span></span>
+<span class="code-line"><span class="code-comment">└──────────────┬──────────────────────┘</span></span>
+<span class="code-line">               <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌─────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 3. Se crean 4 Permission ligados    │</span></span>
+<span class="code-line"><span class="code-comment">│    a ese ContentType                 │</span></span>
+<span class="code-line"><span class="code-comment">└──────────────┬──────────────────────┘</span></span>
+<span class="code-line">               <span class="code-comment">▼</span></span>
+<span class="code-line"><span class="code-comment">┌─────────────────────────────────────┐</span></span>
+<span class="code-line"><span class="code-comment">│ 4. @permission_required('reclamos.   │</span></span>
+<span class="code-line"><span class="code-comment">│    change_reclamo') ya funciona      │</span></span>
+<span class="code-line"><span class="code-comment">└─────────────────────────────────────┘</span></span></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">17</div>
+    </div>
+</div>
+
+<!-- SLIDE 18: GENERICFOREIGNKEY -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1><code>GenericForeignKey</code> — uso típico (comentarios, tags, logs)</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Un modelo con <code>GenericForeignKey</code></strong> necesita 3 campos: el <code>ContentType</code> al que apunta, el <code>id</code> del objeto específico, y un campo combinado que junta ambos.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.contenttypes.fields <span class="code-tag">import</span> (</span>
+<span class="code-line">    GenericForeignKey</span>
+<span class="code-line">)</span>
+<span class="code-line"><span class="code-tag">from</span> django.contrib.contenttypes.models <span class="code-tag">import</span> ContentType</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">class</span> <span class="code-attr">Comentario</span>(models.Model):</span>
+<span class="code-line">    content_type = models.ForeignKey(</span>
+<span class="code-line">        ContentType, on_delete=models.CASCADE</span>
+<span class="code-line">    )</span>
+<span class="code-line">    object_id = models.PositiveIntegerField()</span>
+<span class="code-line">    objeto = GenericForeignKey(</span>
+<span class="code-line">        <span class="code-value">'content_type'</span>, <span class="code-value">'object_id'</span></span>
+<span class="code-line">    )</span>
+<span class="code-line">    texto = models.TextField()</span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Casos de uso típicos en proyectos reales</h4>
+                    <div class="note-box">
+                        <p><strong>Sistema de comentarios universal</strong> — un solo modelo <code>Comentario</code> que sirve para libros, reclamos, o cualquier modelo futuro, sin duplicar código.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Logs de actividad</strong> — registrar "el usuario X modificó el objeto Y" sin importar de qué modelo sea Y.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Sistema de tags genérico</strong> — etiquetar cualquier tipo de contenido con las mismas etiquetas.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p>No es algo que se use todos los días — la mayoría de relaciones del proyecto biblioteca usan <code>ForeignKey</code> normal porque cada relación es a un modelo específico y conocido.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">18</div>
+    </div>
+</div>
+<!-- SLIDE NUEVA A: GENERICRELATION -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1><code>GenericRelation</code> — el lado inverso de la relación genérica</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Si <code>Comentario</code> tiene un <code>GenericForeignKey</code> hacia cualquier modelo</strong>, ¿cómo hace <code>Libro</code> para saber cuáles son sus propios comentarios? <code>GenericRelation</code> resuelve eso — es el equivalente al <code>related_name</code> de un <code>ForeignKey</code> normal, pero para relaciones genéricas.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.contenttypes.fields <span class="code-tag">import</span> (</span>
+<span class="code-line">    GenericRelation</span>
+<span class="code-line">)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-tag">class</span> <span class="code-attr">Libro</span>(models.Model):</span>
+<span class="code-line">    titulo = models.CharField(max_length=<span class="code-value">200</span>)</span>
+<span class="code-line">    comentarios = GenericRelation(Comentario)</span>
+<span class="code-line">    <span class="code-comment"># ahora libro.comentarios.all() funciona</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Sin <code>GenericRelation</code> vs con ella</h4>
+                    <div class="warning-box">
+                        <p><strong>Sin <code>GenericRelation</code>:</strong> para obtener los comentarios de un libro, habría que filtrar manualmente <code>Comentario.objects.filter(content_type=ct_libro, object_id=libro.id)</code> cada vez — repetitivo y propenso a errores.</p>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p><strong>Con <code>GenericRelation</code>:</strong> simplemente <code>libro.comentarios.all()</code> — Django arma esa consulta por ustedes, igual que con cualquier relación inversa normal (<code>libro.prestamo_set.all()</code> que ya conocen).</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p>Es completamente opcional agregarla — el <code>GenericForeignKey</code> funciona sin ella, pero sin <code>GenericRelation</code> se pierde la comodidad de navegar la relación "hacia atrás".</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">19</div>
+    </div>
+</div>
+
+<!-- SLIDE NUEVA B: GET_FOR_MODEL Y OBJECT_ID -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1>Trabajando con <code>get_for_model</code> y <code>get_object_for_this_type</code></h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="note-box">
+                    <p><strong>Hay dos direcciones de navegación</strong> cuando se trabaja con relaciones genéricas: de un modelo conocido hacia su <code>ContentType</code>, o de un <code>ContentType</code> + <code>object_id</code> hacia el objeto real.</p>
+                </div>
+                <div class="code-block" style="margin-top: 15px;">
+                    <pre><span class="code-line"><span class="code-comment"># Dirección 1: modelo → ContentType</span></span>
+<span class="code-line">ct = ContentType.objects.get_for_model(Libro)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Dirección 2: ContentType + id → objeto real</span></span>
+<span class="code-line">objeto = ct.get_object_for_this_type(id=<span class="code-value">5</span>)</span>
+<span class="code-line">print(objeto)  <span class="code-comment"># &lt;Libro: Cien años de soledad&gt;</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>¿Para qué sirve la dirección 2 en la práctica?</h4>
+                    <div class="note-box">
+                        <p>Imaginen un log de actividad genérico: cada registro guarda <code>content_type</code> + <code>object_id</code>, pero no el objeto en sí. Para mostrarlo en pantalla ("el usuario editó <em>Cien años de soledad</em>"), hay que reconstruir cuál era ese objeto original.</p>
+                    </div>
+                    <div class="code-block" style="margin-top: 10px;">
+                        <pre><span class="code-line"><span class="code-tag">for</span> log <span class="code-tag">in</span> LogActividad.objects.all():</span>
+<span class="code-line">    objeto_real = log.content_type.get_object_for_this_type(</span>
+<span class="code-line">        id=log.object_id</span>
+<span class="code-line">    )</span>
+<span class="code-line">    print(<span class="code-value">f'{log.usuario} editó {objeto_real}'</span>)</span></pre>
+                    </div>
+                    <div class="success-box" style="margin-top: 10px;">
+                        <p>Si usaron <code>GenericForeignKey</code> en el modelo, no necesitan hacer esto manualmente — el campo combinado (como <code>objeto</code> en el ejemplo de <code>Comentario</code>) ya resuelve automáticamente esta reconstrucción.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">20</div>
+    </div>
+</div>
+
+<!-- SLIDE NUEVA C: COSTO Y CUÁNDO NO USAR CONTENTTYPES -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1>El costo de la flexibilidad — cuándo NO usar relaciones genéricas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="warning-box">
+                    <h3>No es gratis — hay trade-offs reales</h3>
+                    <p><strong>Sin integridad referencial real</strong> — un <code>ForeignKey</code> normal le garantiza a la base de datos que el objeto referenciado existe (constraint a nivel de BD). Con <code>object_id</code> simple, no hay ningún constraint — la base de datos no puede verificar que ese id realmente exista en la tabla correspondiente.</p>
+                </div>
+                <div class="warning-box" style="margin-top: 10px;">
+                    <p><strong>Consultas menos eficientes</strong> — un JOIN normal es directo y rápido. Resolver una relación genérica requiere primero identificar el <code>ContentType</code>, después hacer la consulta al modelo correcto — más pasos, más lento.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <h4>Regla práctica para decidir</h4>
+                    <div class="success-box">
+                        <p><strong>Usen <code>ForeignKey</code> normal</strong> cuando ya saben de antemano a qué modelo específico va a apuntar la relación — que es el 95% de los casos en un proyecto típico (como todas las relaciones en biblioteca y reclamos).</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Consideren <code>contenttypes</code></strong> solo cuando genuinamente necesiten que un mismo modelo se relacione con "cualquier otro tipo de objeto", y esa lista de tipos posibles vaya a crecer con el tiempo (comentarios, logs, tags, "me gusta").</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p>Es un mecanismo poderoso pero fácil de sobre-usar — la mayoría de proyectos Django nunca necesitan escribir su propio <code>GenericForeignKey</code>, aunque sí usan el sistema de permisos que internamente depende de él.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">21</div>
+    </div>
+</div>
+
+<!-- SLIDE NUEVA D: RESUMEN VISUAL DEL FLUJO COMPLETO -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Bloque 2 — Contenttypes</div>
+        <h1>Resumen — las 3 piezas del sistema y cómo se conectan</h1>
+    </div>
+    <div class="content">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Pieza</th><th>App de origen</th><th>Qué resuelve</th><th>Ejemplo en el proyecto</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>ContentType</code></td>
+                        <td><code>contenttypes</code></td>
+                        <td>Catálogo de todos los modelos del proyecto</td>
+                        <td><code>reclamos | reclamo</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>Permission</code></td>
+                        <td><code>auth</code></td>
+                        <td>Acción posible, ligada a un ContentType</td>
+                        <td><code>reclamos.change_reclamo</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>GenericForeignKey</code></td>
+                        <td><code>contenttypes</code></td>
+                        <td>FK que apunta a cualquier modelo</td>
+                        <td>Sistema de comentarios universal (caso hipotético)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="success-box" style="margin-top: 20px;">
+            <p><strong>El hilo conductor de todo el bloque:</strong> <code>contenttypes</code> no es solo una herramienta para casos especiales como comentarios — es la base silenciosa que hace posible que <code>auth</code> tenga un sistema de permisos genérico, capaz de funcionar con cualquier modelo que se agregue al proyecto, sin que <code>django.contrib.auth</code> necesite conocer de antemano la existencia de <code>Reclamo</code> o <code>Nota</code>.</p>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">22</div>
+    </div>
+</div>
+<!-- SLIDE 19: QUIZ BLOQUE 2 - Q1 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Contenttypes (1/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        ¿Qué problema concreto resuelve <code>django.contrib.contenttypes</code> que un <code>ForeignKey</code> normal no puede resolver?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Permite que las consultas a la base de datos sean más rápidas</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — no es una mejora de rendimiento, es una capacidad estructural distinta</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Permite que un modelo apunte a cualquier otro modelo del proyecto, decidido en tiempo de ejecución, en vez de a un modelo fijo predefinido</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Permite crear modelos sin necesidad de migraciones</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — las migraciones siguen siendo necesarias igual que con cualquier otro modelo</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q1')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Permite que dos modelos compartan la misma tabla en la base de datos</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — cada modelo sigue teniendo su propia tabla, contenttypes no fusiona tablas</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b2-q1" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) Un <code>ForeignKey</code> normal apunta siempre a un modelo específico, fijado en el código.</strong> Con <code>contenttypes</code>, un modelo como <code>Comentario</code> o <code>Permission</code> puede relacionarse con <code>Libro</code>, <code>Reclamo</code>, o cualquier otro modelo del proyecto sin tener que elegir uno fijo de antemano — la decisión de a qué modelo apunta se resuelve dinámicamente usando el registro de <code>ContentType</code> correspondiente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">19</div>
+    </div>
+</div>
+
+<!-- SLIDE 20: QUIZ BLOQUE 2 - Q2 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Contenttypes (2/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        ¿Cómo se relaciona el modelo <code>Permission</code> de <code>auth</code> con <code>ContentType</code> de <code>contenttypes</code>?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> No tienen ninguna relación, son sistemas completamente independientes</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — sí tienen relación directa, es lo que hace posible que existan permisos por modelo</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Permission hereda de ContentType</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — no es una relación de herencia, es una relación de tipo ForeignKey</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Permission tiene un campo content_type que es ForeignKey a ContentType, indicando a qué modelo aplica ese permiso</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q2')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> ContentType tiene una lista de Permission asociados directamente como campo de texto</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — la relación va en sentido contrario, y no es un campo de texto sino una FK real</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b2-q2" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>C) La relación es directa: <code>Permission.content_type</code> es un <code>ForeignKey</code> hacia <code>ContentType</code>.</strong> Cada permiso generado automáticamente (<code>add_</code>, <code>view_</code>, <code>change_</code>, <code>delete_</code>) queda ligado a un <code>ContentType</code> específico, que a su vez identifica de qué modelo se trata mediante <code>app_label</code> y <code>model</code>. Esta cadena es la que hace posible escribir <code>'reclamos.change_reclamo'</code> y que Django sepa exactamente a qué se refiere.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">20</div>
+    </div>
+</div>
+
+<!-- SLIDE 21: QUIZ BLOQUE 2 - Q3 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Contenttypes (3/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Necesitas un campo que solo pueda relacionarse con el modelo <code>Libro</code>, y siempre con <code>Libro</code> — nunca con otro modelo. ¿Qué deberías usar?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> <code>GenericForeignKey</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — GenericForeignKey está pensado para apuntar a CUALQUIER modelo, es excesivo cuando ya sabes que siempre será Libro</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Un <code>ForeignKey</code> normal apuntando directamente a Libro</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Un campo <code>ContentType</code> fijado siempre al mismo valor</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — usar ContentType para una relación que siempre es al mismo modelo agrega complejidad innecesaria</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q3')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> No es posible relacionar modelos sin usar contenttypes</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — ForeignKey normal es la forma estándar y más común de relacionar modelos, no requiere contenttypes</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b2-q3" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>B) Cuando se sabe de antemano que la relación siempre será con un modelo específico, <code>ForeignKey</code> normal es la herramienta correcta.</strong> <code>GenericForeignKey</code> y <code>contenttypes</code> solo aportan valor cuando la relación necesita ser flexible — apuntar a distintos modelos según el caso. Usarlo para una relación fija (como esta, siempre a <code>Libro</code>) agrega complejidad innecesaria sin ningún beneficio real, ya que <code>ForeignKey</code> resuelve exactamente lo mismo de forma más simple y directa.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">21</div>
+    </div>
+</div>
+
+<!-- SLIDE 22: QUIZ BLOQUE 2 - Q4 -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Quiz — Bloque 2</div>
+        <h1>Evaluación: Contenttypes (4/4)</h1>
+    </div>
+    <div class="content">
+        <div style="display: flex; align-items: center; justify-content: center; min-height: 500px;">
+            <div style="max-width: 900px; width: 100%;">
+                <div class="card" style="background: rgba(255,255,255,0.95); padding: 40px;">
+                    <h2 style="color: var(--color-primary); font-size: 26px; margin-top: 0;">
+                        Quieres construir un sistema de "me gusta" que los usuarios puedan dar tanto a un <code>Libro</code> como a una <code>Resena</code>, sin duplicar el modelo. ¿Qué herramienta de Django es la más adecuada?
+                    </h2>
+                    <div style="margin-top: 35px;">
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>A)</strong> Crear dos modelos separados, <code>MeGustaLibro</code> y <code>MeGustaResena</code></p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — funcionaría, pero es exactamente la duplicación que se quiere evitar, y existe una herramienta diseñada para este caso</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>B)</strong> Agregar dos ForeignKey opcionales (libro y resena) en el mismo modelo MeGusta</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — funciona pero no escala bien si se agregan más modelos "que pueden recibir me gusta" en el futuro</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, true, 'resp-pre1-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>C)</strong> Un modelo MeGusta con GenericForeignKey, que pueda apuntar a Libro, Resena, o cualquier modelo futuro</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #28a745; font-weight: bold;">✓ Correcto</span>
+                        </div>
+                        <div class="card quiz-card" onclick="mostrarRespuesta(this, false, 'resp-pre1-b2-q4')" style="margin-bottom: 15px; padding: 18px; background: white;">
+                            <p style="font-size: 19px; margin: 0; color: #424242;"><strong>D)</strong> Usar el sistema de permisos de auth para representar los "me gusta"</p>
+                            <span class="indicador-oculto" style="display: none; margin-top: 8px; color: #dc3545; font-weight: bold;">✗ Incorrecto — el sistema de permisos no está pensado para esto, mezclar ambos conceptos sería un mal uso de la herramienta</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="respuesta-oculta" id="resp-pre1-b2-q4" style="margin-top: 20px;">
+                    <div class="card" style="background: rgba(200,230,201,0.95); padding: 20px;">
+                        <h3 style="margin-top: 0; color: #1b5e20;">✅ Explicación</h3>
+                        <p style="font-size: 17px; margin: 0; color: #2e7d32;"><strong>C) Este es exactamente el caso de uso para el que existe <code>GenericForeignKey</code>.</strong> Un único modelo <code>MeGusta</code> con <code>content_type</code> + <code>object_id</code> puede apuntar a <code>Libro</code>, <code>Resena</code>, o cualquier modelo que se agregue en el futuro — sin necesidad de crear un modelo nuevo ni agregar más campos cada vez que se quiera extender la funcionalidad a otro tipo de contenido.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">22</div>
+    </div>
+</div>
+
+<!-- SLIDE 23: EJERCICIO 2 INSTRUCCIONES (REEMPLAZO) -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Ej. 2</div>
+        <h1>Ejercicio 2 — Explorar permisos de Notas vía shell</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <div class="highlight-box">
+                    <h3 style="color: white; margin-top: 0;">Contexto</h3>
+                    <p style="color: white;">Desde el shell de Django, vas a explorar cómo <code>ContentType</code> y <code>Permission</code> se generaron automáticamente para el nuevo modelo <code>Nota</code> al correr <code>migrate</code> — confirmando con código lo visto en la materia de hoy.</p>
+                </div>
+                <div class="note-box" style="margin-top: 15px;">
+                    <p><strong>Paso 1 — Listar todos los ContentType del proyecto</strong></p>
+                    <p>Obtén todos los registros de <code>ContentType</code> e imprime <code>app_label</code> y <code>model</code> de cada uno. Busca específicamente la línea que corresponde a <code>notas | nota</code>.</p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Paso 2 — Obtener el ContentType de Nota directamente</strong></p>
+                    <p>Usa <code>ContentType.objects.get_for_model(Nota)</code> en vez de filtrar a mano por <code>app_label</code> y <code>model</code>.</p>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="note-box">
+                        <p><strong>Paso 3 — Listar los 4 permisos de Nota</strong></p>
+                        <p>Filtra <code>Permission.objects.filter(content_type=ese_contenttype)</code> e imprime los <code>codename</code> de cada uno — deberían ser exactamente 4, aunque nunca se haya escrito código de permisos para este modelo.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Paso 4 — Crear un usuario de prueba sin permisos</strong></p>
+                        <p>Crea (o usa uno existente) un usuario que NO tenga ningún permiso especial asignado. Verifica con <code>has_perm('notas.delete_nota')</code> que retorna <code>False</code>.</p>
+                    </div>
+                    <div class="note-box" style="margin-top: 10px;">
+                        <p><strong>Paso 5 — Asignar el permiso y volver a verificar</strong></p>
+                        <p>Desde el admin, asigna directamente el permiso <code>notas.delete_nota</code> a ese usuario (sin usar grupos esta vez). Vuelve al shell y confirma que <code>has_perm</code> ahora retorna <code>True</code>.</p>
+                    </div>
+                    <div class="warning-box" style="margin-top: 10px;">
+                        <p>Después de asignar el permiso desde el admin, puede que necesites recargar el objeto usuario en el shell (volver a hacer el <code>.get()</code>) para que los cambios se reflejen.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Ej. 2</div>
+    </div>
+</div>
+
+<!-- SLIDE 24: EJERCICIO 2 SOLUCIÓN (REEMPLAZO) -->
+<div class="slide">
+    <div class="slide-header">
+        <div class="slide-number">Solución Ej. 2</div>
+        <h1>Solución — ContentType y Permission de Notas</h1>
+    </div>
+    <div class="content">
+        <div class="two-columns">
+            <div>
+                <h3>Shell — imports y Pasos 1-2</h3>
+                <div class="code-block">
+                    <pre><span class="code-line"><span class="code-tag">from</span> django.contrib.contenttypes.models <span class="code-tag">import</span> ContentType</span>
+<span class="code-line"><span class="code-tag">from</span> django.contrib.auth.models <span class="code-tag">import</span> Permission</span>
+<span class="code-line"><span class="code-tag">from</span> django.contrib.auth <span class="code-tag">import</span> get_user_model</span>
+<span class="code-line"><span class="code-tag">from</span> notas.models <span class="code-tag">import</span> Nota</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Paso 1</span></span>
+<span class="code-line"><span class="code-tag">for</span> ct <span class="code-tag">in</span> ContentType.objects.all(): print(ct.app_label, ct.model)</span>
+<span class="code-line"><span class="code-comment"># ... notas nota ...</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Paso 2</span></span>
+<span class="code-line">ct_nota = ContentType.objects.get_for_model(Nota)</span>
+<span class="code-line">print(ct_nota)  <span class="code-comment"># notas | nota</span></span></pre>
+                </div>
+                <h3 style="margin-top: 15px;">Paso 3 — permisos de Nota</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">permisos = Permission.objects.filter(content_type=ct_nota)</span>
+<span class="code-line"><span class="code-tag">for</span> p <span class="code-tag">in</span> permisos: print(p.codename)</span>
+<span class="code-line"><span class="code-comment"># add_nota, view_nota, change_nota, delete_nota</span></span></pre>
+                </div>
+            </div>
+            <div>
+                <h3>Pasos 4-5 — usuario y permiso individual</h3>
+                <div class="code-block">
+                    <pre><span class="code-line">User = get_user_model()</span>
+<span class="code-line">usuario = User.objects.get(username=<span class="code-value">'usuario_prueba'</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># Antes de asignar el permiso</span></span>
+<span class="code-line">usuario.has_perm(<span class="code-value">'notas.delete_nota'</span>)</span>
+<span class="code-line"><span class="code-comment"># False</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="code-comment"># ... asignar desde el admin ...</span></span>
+<span class="code-line"><span class="code-comment"># Volver a obtener el usuario en el shell</span></span>
+<span class="code-line">usuario = User.objects.get(username=<span class="code-value">'usuario_prueba'</span>)</span>
+<span class="code-line">usuario.has_perm(<span class="code-value">'notas.delete_nota'</span>)</span>
+<span class="code-line"><span class="code-comment"># True</span></span></pre>
+                </div>
+                <div class="success-box" style="margin-top: 15px;">
+                    <p><strong>Resultado esperado:</strong> los 4 permisos de <code>Nota</code> existen automáticamente sin que se haya escrito ningún <code>@permission_required</code> para este modelo todavía — confirmando que la generación de permisos ocurre al migrar, independientemente de si se usan o no en el código.</p>
+                </div>
+                <div class="note-box" style="margin-top: 10px;">
+                    <p><strong>Diferencia clave con el permiso por grupo de reclamos:</strong> aquí se asignó el permiso directamente al usuario, no a través de un grupo — confirma en el admin que aparece en la sección "User permissions", no en "Groups".</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="slide-footer">
+        <img src="/sustantiva.png" alt="Bootcamp" class="footer-logo">
+        <div class="page-number">Ej. 2</div>
+    </div>
+</div>
+
+<!-- SLIDE 25: CIERRE -->
+<div class="slide">
+    <div class="cover-slide">
+        <div class="logo-container" style="margin-bottom: 10px;">
+            <img src="/sustantiva.png" alt="Bootcamp Academy" style="max-width: 220px;">
+        </div>
+        <h1 style="font-size: 40px; margin-bottom: 8px;">Clase 1 Completada</h1>
+        <h2 style="color: #f78a42; font-size: 22px; margin-bottom: 15px;">Apps Preinstaladas — Admin, Auth y Contenttypes</h2>
+        <div class="highlight-box" style="max-width: 850px; margin: 0 auto 15px; padding: 20px;">
+            <p style="color: white; font-size: 16px; margin-bottom: 10px; text-align: center;"><strong>Lo que dominaste hoy:</strong></p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; text-align: left;">
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>django.contrib.admin</code> y ModelAdmin avanzado</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ Qué es una relación genérica y por qué existe</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>django.contrib.auth</code> — User, permisos, grupos</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>ContentType</code> como catálogo de modelos</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ Origen real de los permisos automáticos</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ Cómo Permission usa ContentType internamente</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ Decoradores conectados a su app de origen</p>
+                <p style="color: white; font-size: 14px; margin: 0;">✅ <code>GenericForeignKey</code> y sus casos de uso</p>
+            </div>
+        </div>
+        <div class="highlight-box" style="max-width: 850px; margin: 0 auto; padding: 15px; background: linear-gradient(135deg, #f78a42, #e65c00);">
+            <p style="color: white; font-size: 15px; margin: 0;"><strong>Próxima clase:</strong> Sessions, Messages y Staticfiles — cerrando el feedback pendiente en reclamos</p>
+        </div>
+    </div>
+</div>
+
+        </div>
+
+        <div class="navigation">
+            <button id="prevBtn" onclick="changeSlide(-1)">←
+                Anterior</button>
+            <button id="nextBtn" onclick="changeSlide(1)">Siguiente
+                →</button>
+        </div>
+
+        <script src="./AppsDjangoPreinst.js"></script>
+    </body>
+</html>
